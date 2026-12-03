@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Kahel",
+    "slug": "kahel",
+    "scheme": "kahel",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Kahel uses your camera so you can snap photos for your notes.",
+        "NSPhotoLibraryUsageDescription": "Kahel lets you attach photos from your library to notes."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF3E6",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#FFF3E6"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kahel lets you attach photos from your library to notes.",
+          "cameraPermission": "Kahel uses your camera so you can snap photos for your notes."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

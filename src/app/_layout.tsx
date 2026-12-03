@@ -1,0 +1,49 @@
+import { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import { Nunito_400Regular, Nunito_400Regular_Italic, Nunito_600SemiBold, Nunito_800ExtraBold, Nunito_800ExtraBold_Italic } from '@expo-google-fonts/nunito';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StoreProvider, useStore } from '@/store';
+import { colors } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+function Root() {
+  const { ready } = useStore();
+  const [fontsLoaded, fontError] = useFonts({
+    Fredoka_500Medium,
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
+    Nunito_400Regular,
+    Nunito_600SemiBold,
+    Nunito_800ExtraBold,
+    Nunito_400Regular_Italic,
+    Nunito_800ExtraBold_Italic,
+  });
+  const done = ready && (fontsLoaded || !!fontError);
+
+  useEffect(() => {
+    if (done) SplashScreen.hide();
+  }, [done]);
+
+  if (!done) return null;
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <StoreProvider>
+        <Root />
+      </StoreProvider>
+    </SafeAreaProvider>
+  );
+}
