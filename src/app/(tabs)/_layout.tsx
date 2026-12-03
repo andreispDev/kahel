@@ -1,10 +1,14 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts } from '@/theme';
 import { haptic, TAB_BAR_GAP, TAB_BAR_HEIGHT, type IconName } from '@/ui';
+
+const native = Platform.OS !== 'web';
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const tabs: { name: string; title: string; icon: IconName; iconOn: IconName }[] = [
   { name: 'index', title: 'Home', icon: 'home-outline', iconOn: 'home' },
@@ -14,61 +18,132 @@ const tabs: { name: string; title: string; icon: IconName; iconOn: IconName }[] 
   { name: 'tools', title: 'Tools', icon: 'apps-outline', iconOn: 'apps' },
 ];
 
-/** Frosted-glass floating tab bar. */
+/** Frosted-glass background. */
 function GlassBackground() {
   return (
-    <View style={[StyleSheet.absoluteFill, { borderRadius: 26, overflow: 'hidden' }]}>
+    <View style={[StyleSheet.absoluteFill, { borderRadius: 28, overflow: 'hidden' }]}>
       {Platform.OS === 'ios' ? (
         <BlurView tint="systemChromeMaterialLight" intensity={90} style={StyleSheet.absoluteFill} />
       ) : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.94)' }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.95)' }]} />
       )}
-      <View style={[StyleSheet.absoluteFill, { borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(60,35,15,0.10)' }]} />
+      <View style={[StyleSheet.absoluteFill, { borderRadius: 28, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(60,35,15,0.10)' }]} />
     </View>
   );
 }
 
-export default function TabLayout() {
+/** Floating tab bar with a pill that glides to the selected tab. */
+function GlassTabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const insets = useSafeAreaInsets();
+  const [width, setWidth] = useState(0);
+  const itemW = width / state.routes.length;
+  const x = useRef(new Animated.Value(0)).current;
+  const placed = useRef(false);
+
+  useEffect(() => {
+    if (!itemW) return;
+    const to = state.index * itemW;
+    if (!placed.current) {
+      x.setValue(to);
+      placed.current = true;
+    } else {
+      Animated.spring(x, { toValue: to, useNativeDriver: native, damping: 18, stiffness: 220, mass: 0.8 }).start();
+    }
+  }, [state.index, itemW, x]);
+
+  return (
+    <View
+      style={[
+        styles.bar,
+        { bottom: Math.max(insets.bottom, 8) + TAB_BAR_GAP },
+        Platform.OS === 'web' && ({ boxShadow: '0 10px 30px rgba(90,50,20,0.16)' } as object),
+      ]}
+    >
+      <GlassBackground />
+      <View style={{ flex: 1, flexDirection: 'row' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {itemW > 0 && (
+          <Animated.View pointerEvents="none" style={[styles.pill, { width: itemW - 12, transform: [{ translateX: x }] }]} />
+        )}
+        {state.routes.map((route, i) => {
+          const meta = tabs.find((t) => t.name === route.name) ?? tabs[0];
+          const focused = state.index === i;
+          const onPress = () => {
+            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!focused && !event.defaultPrevented) {
+              haptic.tap();
+              navigateToTab(route.key);
+            }
+          };
+          return <TabItem key={route.key} title={meta.title} icon={focused ? meta.iconOn : meta.icon} focused={focused} onPress={onPress} />;
+        })}
+      </View>
+    </View>
+  );
+}
+
+function TabItem({ title, icon, focused, onPress }: { title: string; icon: IconName; focused: boolean; onPress: () => void }) {
+  const s = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.spring(s, { toValue: focused ? 1 : 0, useNativeDriver: native, damping: 12, stiffness: 260 }).start();
+  }, [focused, s]);
+  const scale = s.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
+  const lift = s.interpolate({ inputRange: [0, 1], outputRange: [0, -1.5] });
+  const color = focused ? colors.primary : '#A8978A';
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={title}
+      style={styles.item}
+    >
+      <Animated.View style={{ transform: [{ translateY: lift }, { scale }] }}>
+        <Ionicons name={icon} size={22} color={color} />
+      </Animated.View>
+      <Animated.Text numberOfLines={1} style={[styles.label, { color }]}>{title}</Animated.Text>
+    </Pressable>
+  );
+}
+
+export default function TabLayout() {
   return (
     <Tabs
-      screenListeners={{ tabPress: () => haptic.tap() }}
+      tabBar={(props) => <GlassTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: '#B3A294',
-        tabBarLabelStyle: { fontFamily: fonts.titleMedium, fontSize: 11, marginTop: 2 },
-        tabBarBackground: () => <GlassBackground />,
-        tabBarStyle: {
-          position: 'absolute',
-          left: 16,
-          right: 16,
-          bottom: Math.max(insets.bottom, 8) + TAB_BAR_GAP,
-          height: TAB_BAR_HEIGHT,
-          paddingTop: 8,
-          paddingBottom: 8,
-          borderRadius: 26,
-          borderTopWidth: 0,
-          backgroundColor: 'transparent',
-          elevation: 10,
-          shadowColor: '#5A3214',
-          shadowOpacity: 0.14,
-          shadowRadius: 24,
-          shadowOffset: { width: 0, height: 10 },
-        },
-        tabBarItemStyle: { paddingTop: 2 },
+        animation: 'shift', // screens glide sideways when switching tabs
+        sceneStyle: { backgroundColor: colors.bg },
       }}
     >
       {tabs.map((t) => (
-        <Tabs.Screen
-          key={t.name}
-          name={t.name}
-          options={{
-            title: t.title,
-            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? t.iconOn : t.icon} size={23} color={color as string} />,
-          }}
-        />
+        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />
       ))}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    height: TAB_BAR_HEIGHT,
+    borderRadius: 28,
+    padding: 6,
+    elevation: 10,
+    shadowColor: '#5A3214',
+    shadowOpacity: 0.14,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 10 },
+  },
+  pill: {
+    position: 'absolute',
+    left: 6,
+    top: 0,
+    bottom: 0,
+    borderRadius: 22,
+    backgroundColor: colors.primaryTint,
+  },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  label: { fontFamily: fonts.titleMedium, fontSize: 11, lineHeight: 14 },
+});

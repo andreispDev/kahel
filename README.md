@@ -11,6 +11,22 @@ npx expo start        # scan the QR code with Expo Go, or press a / i / w
 
 Expo Go may not include every native module this app uses. If something fails to load there, make a development build: `npx expo run:android` (or `eas build --profile development`).
 
+## Build an Android APK (free)
+
+Builds run in Expo's cloud (EAS Build), so you don't need Android Studio. The free plan includes a limited number of builds per month.
+
+1. Make a free account at https://expo.dev, then log in:
+   ```
+   npx eas-cli login
+   ```
+2. Build the APK (the first time it asks to create the project on Expo and an Android signing key; answer **Yes** to both):
+   ```
+   npx eas-cli build -p android --profile preview
+   ```
+3. When it finishes (about 10–20 min) you get a link and QR code. Open it on your phone, download the APK and install it (allow "install unknown apps" if asked).
+
+For a new version, raise `version` and `android.versionCode` in `app.json`, then build again. Use `--profile production` to make a Play Store bundle (.aab) instead.
+
 ## Features
 
 - **Home**: what's left this month, quick actions, buy-list progress, pinned notes, to-dos

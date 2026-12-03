@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Children, isValidElement, useEffect, useRef } from "react";
 import {
   Alert,
   Animated,
@@ -148,13 +148,55 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {children}
+          {Children.map(children, (c, i) =>
+            isValidElement(c) ? <Rise delay={Math.min(i, 8) * 45}>{c}</Rise> : c,
+          )}
         </ScrollView>
       ) : (
         <View style={{ flex: 1, padding: 18 }}>{children}</View>
       )}
       {footer}
     </SafeAreaView>
+  );
+}
+
+const nativeDriver = Platform.OS !== "web";
+
+/** Fades and floats its content up into place when it first appears. */
+export function Rise({
+  children,
+  delay = 0,
+  distance = 14,
+  style,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  distance?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(v, {
+      toValue: 1,
+      delay,
+      damping: 20,
+      stiffness: 170,
+      mass: 0.9,
+      useNativeDriver: nativeDriver,
+    }).start();
+  }, [v, delay]);
+  return (
+    <Animated.View
+      style={[
+        style,
+        {
+          opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }),
+          transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }],
+        },
+      ]}
+    >
+      {children}
+    </Animated.View>
   );
 }
 
@@ -934,6 +976,21 @@ export function SearchField({
 }
 
 /** Round check like iOS Reminders. */
+/** Little bounce when a checkbox is ticked. */
+function CheckPop({ checked, children }: { checked: boolean; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    v.setValue(checked ? 0.6 : 0.85);
+    Animated.spring(v, { toValue: 1, damping: 8, stiffness: 320, useNativeDriver: nativeDriver }).start();
+  }, [checked, v]);
+  return <Animated.View style={{ transform: [{ scale: v }] }}>{children}</Animated.View>;
+}
+
 export function Checkbox({
   checked,
   onPress,
@@ -949,6 +1006,7 @@ export function Checkbox({
       }}
       hitSlop={10}
     >
+      <CheckPop checked={checked}>
       {checked ? (
         <LinearGradient
           colors={gradients.success}
@@ -963,6 +1021,7 @@ export function Checkbox({
           style={[styles.check, { borderWidth: 2, borderColor: "#D9CBBF" }]}
         />
       )}
+      </CheckPop>
     </Pressable>
   );
 }

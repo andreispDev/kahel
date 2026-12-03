@@ -30,7 +30,8 @@ type Sel = { start: number; end: number };
 /** No browser focus ring / Android underline on the writing area. */
 const plain: TextStyle = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle) : {};
 // Enter ends the line (we then start a new block) instead of inserting "\n".
-const submitProps = (Platform.OS === 'web' ? { blurOnSubmit: true } : { submitBehavior: 'submit' }) as object;
+// (On web, Enter is caught in onKeyPress instead.)
+const submitProps = (Platform.OS === 'web' ? {} : { submitBehavior: 'submit' }) as object;
 
 export default function NoteEditor() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -124,6 +125,13 @@ export default function NoteEditor() {
   const setBlock = (bid: string, p: Partial<Block>) => setBlocks((bs) => bs.map((b) => (b.id === bid ? { ...b, ...p } : b)));
 
   /* ---------- typing ---------- */
+  // Where the cursor is in a block (the browser knows it best; on phones we track it).
+  const caret = (b: Block): Sel => {
+    const el = refs.current.get(b.id) as unknown as { selectionStart?: number; selectionEnd?: number } | undefined;
+    if (Platform.OS === 'web' && el && typeof el.selectionStart === 'number') return { start: el.selectionStart, end: el.selectionEnd ?? el.selectionStart };
+    return sels.current[b.id] ?? { start: b.text.length, end: b.text.length };
+  };
+
   const changeText = (b: Block, text: string) => {
     if (!text.includes('\n')) return setBlock(b.id, { text });
     // Pasted several lines: one block per line, keeping the list type.
@@ -145,7 +153,7 @@ export default function NoteEditor() {
       setBlock(b.id, { type: 'text' });
       return focusBlock(b.id, 0);
     }
-    const s = sels.current[b.id] ?? { start: b.text.length, end: b.text.length };
+    const s = caret(b);
     const nb: Block = {
       id: uid(),
       type: isListType(b.type) ? b.type : 'text',
@@ -163,8 +171,13 @@ export default function NoteEditor() {
   };
 
   const keyPress = (b: Block, i: number, e: TextInputKeyPressEvent) => {
+    const ev = e as unknown as { preventDefault?: () => void; nativeEvent: { key: string; shiftKey?: boolean } };
+    if (Platform.OS === 'web' && ev.nativeEvent.key === 'Enter' && !ev.nativeEvent.shiftKey) {
+      ev.preventDefault?.();
+      return submit(b);
+    }
     if (e.nativeEvent.key !== 'Backspace') return;
-    const s = sels.current[b.id] ?? { start: b.text.length, end: b.text.length };
+    const s = caret(b);
     if (s.start !== 0 || s.end !== 0) return;
     // Backspace at the start: first drop the list style, then join with the line above.
     if (b.type !== 'text') {
