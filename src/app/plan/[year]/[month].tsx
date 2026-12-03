@@ -255,7 +255,7 @@ export default function PlanMonth() {
                 <Text style={{ fontFamily: fonts.title, color: colors.primary }}>
                   {isUsual
                     ? `Add to ${g.label.toLowerCase()}`
-                    : `Add one-time ${{ deduction: 'deduction', savings: 'savings', budget: 'expense' }[g.key]}`}
+                    : `Add one-time ${g.oneTime}`}
                 </Text>
               </Pressable>
             </View>
@@ -269,7 +269,9 @@ export default function PlanMonth() {
           <MathRow label="− Deductions" value={money(sum.deductions)} />
           <MathRow label="= Take-home" value={money(sum.net)} strong />
           <MathRow label="− Savings" value={money(sum.savings)} />
+          {sum.bills > 0 && <MathRow label="− Bills" value={money(sum.bills)} />}
           <MathRow label="− Budget" value={money(sum.budget)} />
+          {sum.wants > 0 && <MathRow label="− Wants" value={money(sum.wants)} />}
           <MathRow label={sum.left < 0 ? '= Short by' : '= Free money'} value={money(Math.abs(sum.left))} strong color={sum.left < 0 ? colors.danger : colors.success} />
         </Card>
       </Screen>

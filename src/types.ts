@@ -66,7 +66,7 @@ export type Counter = { id: string; name: string; count: number };
 export type Countdown = { id: string; name: string; date: string };
 
 /* ---------- Year plan ---------- */
-export type PlanGroup = 'deduction' | 'savings' | 'budget';
+export type PlanGroup = 'deduction' | 'savings' | 'bills' | 'budget' | 'wants';
 export type PlanLine = { id: string; name: string; amount: number; group: PlanGroup };
 
 /**

@@ -68,7 +68,7 @@ export function YearOverview() {
         <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.45)', marginVertical: 16 }} />
         <Row style={{ justifyContent: 'space-between' }}>
           <HeroStat label="Savings" value={money(total.savings)} />
-          <HeroStat label="Budget" value={money(total.budget)} align="center" />
+          <HeroStat label="Spending" value={money(total.spending)} align="center" />
           <HeroStat label={total.left < 0 ? 'Short by' : 'Free money'} value={money(Math.abs(total.left))} align="right" />
         </Row>
       </Hero>
@@ -85,7 +85,7 @@ export function YearOverview() {
 
       {/* Months */}
       <SectionLabel title="Months" />
-      <T v="small" style={{ marginTop: -4, marginBottom: 12, marginLeft: 4 }}>Money left after savings & budget. Tap a month to change it.</T>
+      <T v="small" style={{ marginTop: -4, marginBottom: 12, marginLeft: 4 }}>Money left after savings, bills, budget & wants. Tap a month to change it.</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
         {months.map((s, m) => {
           const custom = monthIsCustom(plan, m);
