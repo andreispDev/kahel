@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
@@ -105,10 +105,66 @@ function TabItem({ title, icon, focused, onPress }: { title: string; icon: IconN
   );
 }
 
+/**
+ * Swipe left/right anywhere on a tab to go to the next/previous tab.
+ * The page follows your finger a little, then the tab switch animation takes over.
+ */
+function TabSwipe({ name, go, children }: { name: string; go: (name: string) => void; children: React.ReactNode }) {
+  const index = tabs.findIndex((t) => t.name === name);
+  const dx = useRef(new Animated.Value(0)).current;
+  const nav = useRef({ index, go });
+  nav.current = { index, go };
+
+  const responder = useRef(
+    PanResponder.create({
+      // Only claim clearly horizontal swipes, so scrolling up/down still works.
+      onMoveShouldSetPanResponder: (_, g) => {
+        if (Math.abs(g.dx) < 16 || Math.abs(g.dx) < Math.abs(g.dy) * 1.8) return false;
+        const next = nav.current.index + (g.dx < 0 ? 1 : -1);
+        return next >= 0 && next < tabs.length;
+      },
+      onPanResponderTerminationRequest: () => true,
+      onPanResponderMove: (_, g) => dx.setValue(g.dx * 0.35),
+      onPanResponderRelease: (_, g) => {
+        const next = nav.current.index + (g.dx < 0 ? 1 : -1);
+        const far = Math.abs(g.dx) > 70 || Math.abs(g.vx) > 0.45;
+        if (far && next >= 0 && next < tabs.length) {
+          haptic.tap();
+          nav.current.go(tabs[next].name);
+          Animated.timing(dx, { toValue: 0, duration: 220, useNativeDriver: native }).start();
+        } else {
+          Animated.spring(dx, { toValue: 0, damping: 16, stiffness: 220, useNativeDriver: native }).start();
+        }
+      },
+      onPanResponderTerminate: () => {
+        Animated.spring(dx, { toValue: 0, damping: 16, stiffness: 220, useNativeDriver: native }).start();
+      },
+    }),
+  ).current;
+
+  return (
+    <Animated.View
+      {...responder.panHandlers}
+      style={{
+        flex: 1,
+        transform: [{ translateX: dx }],
+        opacity: dx.interpolate({ inputRange: [-120, 0, 120], outputRange: [0.75, 1, 0.75], extrapolate: 'clamp' }),
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 export default function TabLayout() {
   return (
     <Tabs
       tabBar={(props) => <GlassTabBar {...props} />}
+      screenLayout={({ route, navigation, children }) => (
+        <TabSwipe name={route.name} go={(n) => (navigation as { navigate: (n: string) => void }).navigate(n)}>
+          {children}
+        </TabSwipe>
+      )}
       screenOptions={{
         headerShown: false,
         animation: 'shift', // screens glide sideways when switching tabs

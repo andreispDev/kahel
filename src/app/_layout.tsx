@@ -8,6 +8,7 @@ import { Nunito_400Regular, Nunito_400Regular_Italic, Nunito_600SemiBold, Nunito
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '@/store';
 import { colors } from '@/theme';
+import { ConfirmHost } from '@/components/ConfirmHost';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -46,6 +47,7 @@ function Root() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
       </Stack>
+      <ConfirmHost />
     </>
   );
 }

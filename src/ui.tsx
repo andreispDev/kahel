@@ -36,6 +36,7 @@ import {
   tints,
 } from "./theme";
 import { ICONS, resolveIcon } from "./icons";
+import { confirmChannel } from "./confirmChannel";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -1348,6 +1349,8 @@ export function confirm(
   onYes: () => void,
   yesLabel = "Delete",
 ) {
+  // Styled Kahel sheet (see components/ConfirmHost); system dialog only as a fallback.
+  if (confirmChannel.open({ title, message, onYes, yesLabel })) return;
   if (Platform.OS === "web") {
     if (globalThis.confirm?.(`${title}\n\n${message}`)) onYes();
     return;
