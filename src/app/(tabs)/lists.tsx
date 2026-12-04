@@ -54,7 +54,7 @@ export default function Lists() {
                     <T v="small">{l.items.length} items · {t.done} bought</T>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ fontFamily: fonts.title, fontSize: 18, letterSpacing: -0.3, color: over ? colors.danger : colors.success }}>{money(Math.abs(t.left))}</Text>
+                    <Text style={{ fontFamily: fonts.title, fontSize: 16, letterSpacing: -0.3, color: over ? colors.danger : colors.success }}>{money(Math.abs(t.left))}</Text>
                     <T v="small">{over ? 'over budget' : 'left'}</T>
                   </View>
                 </Row>

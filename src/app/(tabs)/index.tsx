@@ -2,11 +2,13 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useStore, useMoney } from '@/store';
-import { Card, Header, Hero, HeroStat, heroText, IconBtn, IconName, IconTile, ListGroup, ListRow, Progress, Row, Screen, SectionLabel, T } from '@/ui';
-import { colors, fonts, Tint } from '@/theme';
+import { Card, Header, Hero, HeroStat, heroText, IconName, IconTile, ListGroup, ListRow, Progress, Row, Screen, SectionLabel, T } from '@/ui';
+import { colors, fonts, shadow, Tint } from '@/theme';
+import { DogAvatar } from '@/components/DogAvatar';
 import { greeting, listTotals, monthTotals } from '@/calc';
 import { yearSummary } from '@/yearplan';
 import { NotePreview } from '@/components/NotePreview';
+import { WelcomeBanner } from '@/components/WelcomeBanner';
 
 export default function Home() {
   const { state } = useStore();
@@ -24,14 +26,32 @@ export default function Home() {
     state.yearPlans.find((p) => p.year === now.getFullYear()) ??
     [...state.yearPlans].sort((a, b) => a.year - b.year).find((p) => p.year > now.getFullYear());
   const monthName = now.toLocaleDateString('en-US', { month: 'long' });
+  const tips = [
+    income > 0 && left >= 0 ? `You still have ${money(left)} to spend this month. Nice pacing!` : null,
+    income > 0 && left < 0 ? `We're ${money(-left)} over this month. Let's go easy for a few days.` : null,
+    todaySpent === 0 ? 'No spending yet today. Treat yourself to a walk instead?' : `You've spent ${money(todaySpent)} today.`,
+    openTodos > 0 ? `${openTodos} ${openTodos === 1 ? 'thing' : 'things'} left on your lists. You've got this!` : null,
+    plan ? `Your ${plan.year} plan is ready. Peek at it anytime.` : 'Plan your year so every peso has a job.',
+    'Jot a quick note so you never forget a thing.',
+  ].filter((t): t is string => !!t);
 
   return (
     <Screen>
       <Header
         subtitle={now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}
         title={`${greeting()}${state.profile.name ? `, ${state.profile.name}` : ''}`}
-        right={<IconBtn name="person-circle-outline" size={22} onPress={() => router.push('/settings')} />}
+        right={
+          <Pressable
+            onPress={() => router.push('/settings')}
+            accessibilityLabel="Profile and settings"
+            style={({ pressed }) => [{ borderRadius: 26, ...shadow }, pressed && { transform: [{ scale: 0.94 }] }]}
+          >
+            <DogAvatar breed={state.profile.avatar} size={48} ring />
+          </Pressable>
+        }
       />
+
+      <WelcomeBanner breed={state.profile.avatar} tips={tips} />
 
       <Hero onPress={() => router.push('/budget')}>
         <Row style={{ justifyContent: 'space-between' }}>

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { toNum, useMoney } from '@/store';
 import { Card, Chip, Field, haptic, Hero, heroText, Row, Sheen, T } from '@/ui';
-import { colors, fonts, glow, gradients, shadow } from '@/theme';
+import { colors, fonts, gradients, shadow } from '@/theme';
 
 /* ---------------- Calculator ---------------- */
 
@@ -59,8 +59,8 @@ export function Calculator() {
   return (
     <View>
       <Card style={{ minHeight: 130, justifyContent: 'flex-end', alignItems: 'flex-end', marginBottom: 16 }}>
-        <Text style={{ fontFamily: fonts.title, fontSize: 24, color: colors.muted }} numberOfLines={2}>{expr || '0'}</Text>
-        <Text style={{ fontFamily: fonts.titleBold, fontSize: 44, color: colors.text }} numberOfLines={1} adjustsFontSizeToFit>
+        <Text style={{ fontFamily: fonts.titleMedium, fontSize: 20, color: colors.muted }} numberOfLines={2}>{expr || '0'}</Text>
+        <Text style={{ fontFamily: fonts.title, fontSize: 40, letterSpacing: -1, color: colors.text }} numberOfLines={1} adjustsFontSizeToFit>
           {result !== null ? result.toLocaleString('en-US', { maximumFractionDigits: 8 }) : '0'}
         </Text>
       </Card>
@@ -73,8 +73,8 @@ export function Calculator() {
               key={k}
               onPress={() => { haptic.tap(); press(k); }}
               style={({ pressed }) => [
-                { width: '22.5%', aspectRatio: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: fn ? '#EDE4DC' : '#fff' },
-                op ? glow() : shadow,
+                { width: '22.5%', aspectRatio: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: fn ? colors.control : '#fff' },
+                shadow,
                 pressed && { transform: [{ scale: 0.92 }], opacity: 0.9 },
               ]}
             >
@@ -84,7 +84,7 @@ export function Calculator() {
                   <Sheen radius={999} />
                 </>
               )}
-              <Text style={{ fontFamily: fonts.title, fontSize: 28, color: op ? '#fff' : fn ? colors.label2 : colors.text }}>{k}</Text>
+              <Text style={{ fontFamily: fonts.titleMedium, fontSize: 24, color: op ? '#fff' : fn ? colors.label2 : colors.text }}>{k}</Text>
             </Pressable>
           );
         })}
@@ -104,12 +104,12 @@ export function SplitBill() {
   const each = people > 0 ? grand / people : 0;
   return (
     <View>
-      <Field label="Bill total" value={total} onChangeText={setTotal} keyboardType="decimal-pad" placeholder="0" style={{ fontSize: 26, fontFamily: fonts.title }} />
-      <T v="label" style={{ marginBottom: 8 }}>People</T>
+      <Field label="Bill total" value={total} onChangeText={setTotal} keyboardType="decimal-pad" placeholder="0" style={{ fontSize: 22, fontFamily: fonts.title }} />
+      <T v="label" style={{ marginBottom: 8, marginLeft: 4 }}>People</T>
       <Row style={{ marginBottom: 16 }}>
         <Stepper value={people} onChange={(n) => setPeople(Math.max(1, n))} />
       </Row>
-      <T v="label" style={{ marginBottom: 8 }}>Tip / service charge</T>
+      <T v="label" style={{ marginBottom: 8, marginLeft: 4 }}>Tip / service charge</T>
       <Row style={{ marginBottom: 20, flexWrap: 'wrap' }}>
         {[0, 5, 10, 12, 15].map((p) => (
           <Chip key={p} label={`${p}%`} active={tip === p} onPress={() => setTip(p)} />
@@ -130,8 +130,8 @@ export function Discount() {
   const final = p * (1 - toNum(pct) / 100) * (1 - toNum(extra) / 100);
   return (
     <View>
-      <Field label="Original price" value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="0" style={{ fontSize: 26, fontFamily: fonts.title }} />
-      <T v="label" style={{ marginBottom: 8 }}>Discount</T>
+      <Field label="Original price" value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="0" style={{ fontSize: 22, fontFamily: fonts.title }} />
+      <T v="label" style={{ marginBottom: 8, marginLeft: 4 }}>Discount</T>
       <Row style={{ marginBottom: 10, flexWrap: 'wrap' }}>
         {['10', '20', '30', '50', '70'].map((v) => (
           <Chip key={v} label={`${v}%`} active={pct === v} onPress={() => setPct(v)} />
@@ -172,8 +172,8 @@ export function Converter() {
           <Chip key={k} label={k} active={g === k} onPress={() => { setG(k); setFrom(0); }} />
         ))}
       </Row>
-      <Field label="Value" value={val} onChangeText={setVal} keyboardType="decimal-pad" style={{ fontSize: 26, fontFamily: fonts.title }} />
-      <T v="label" style={{ marginBottom: 8 }}>From</T>
+      <Field label="Value" value={val} onChangeText={setVal} keyboardType="decimal-pad" style={{ fontSize: 22, fontFamily: fonts.title }} />
+      <T v="label" style={{ marginBottom: 8, marginLeft: 4 }}>From</T>
       <Row style={{ marginBottom: 16, flexWrap: 'wrap' }}>
         {units.map((u, i) => (
           <Chip key={u.name} label={u.name} active={from === i} onPress={() => setFrom(i)} />
@@ -201,8 +201,7 @@ export function Stepper({ value, onChange }: { value: number; onChange: (n: numb
       <Pressable
         onPress={() => { haptic.tap(); onChange(value + d); }}
         style={({ pressed }) => [
-          { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#EDE4DC' },
-          plus && glow(),
+          { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.control },
           pressed && { transform: [{ scale: 0.92 }] },
         ]}
       >
@@ -212,14 +211,14 @@ export function Stepper({ value, onChange }: { value: number; onChange: (n: numb
             <Sheen radius={26} />
           </>
         )}
-        <Text style={{ fontFamily: fonts.titleBold, fontSize: 26, color: plus ? '#fff' : colors.label2 }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.title, fontSize: 22, color: plus ? '#fff' : colors.label2 }}>{label}</Text>
       </Pressable>
     );
   };
   return (
     <Row style={{ gap: 16 }}>
       {btn('−', -1)}
-      <Text style={{ fontFamily: fonts.titleBold, fontSize: 30, color: colors.text, minWidth: 40, textAlign: 'center' }}>{value}</Text>
+      <Text style={{ fontFamily: fonts.title, fontSize: 26, color: colors.text, minWidth: 40, textAlign: 'center' }}>{value}</Text>
       {btn('+', 1)}
     </Row>
   );

@@ -25,7 +25,7 @@ export default function Notes() {
   return (
     <View style={{ flex: 1 }}>
       <Screen>
-        <Header title="Notes" subtitle={`${state.notes.length} NOTES · ON THIS PHONE`} />
+        <Header title="Notes" subtitle={`${state.notes.length} ${state.notes.length === 1 ? 'NOTE' : 'NOTES'} · ON THIS PHONE`} />
         <SearchField value={q} onChangeText={setQ} placeholder="Search" />
         <Row style={{ marginBottom: 18 }}>
           <Chip label="All" active={filter === 'all'} onPress={() => setFilter('all')} />

@@ -7,7 +7,7 @@ import { Button, haptic } from '@/ui';
 import { colors, fonts, shadow } from '@/theme';
 import type { Stroke } from '@/types';
 
-export const INKS = ['#1F140C', '#FF7A1A', '#E5484D', '#2F80ED', '#21A366', '#8E5CF7'];
+export const INKS = [colors.text, '#FF7A1A', '#E5484D', '#2F80ED', '#21A366', '#8E5CF7'];
 const SIZES = [3, 6, 12];
 
 type Pt = [number, number];
@@ -133,7 +133,7 @@ function Pad({ initial, onSave, onClose }: { initial: Saved | null; onSave: (d: 
           <Pressable onPress={onClose} hitSlop={10}>
             <Text style={{ fontFamily: fonts.title, fontSize: 16, color: colors.label2 }}>Cancel</Text>
           </Pressable>
-          <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.title, fontSize: 18, color: colors.text }}>Drawing</Text>
+          <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.title, fontSize: 16.5, color: colors.text }}>Drawing</Text>
           <Button small title="Done" onPress={done} />
         </View>
 

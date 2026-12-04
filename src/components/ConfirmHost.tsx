@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,8 +18,8 @@ export function ConfirmHost() {
   const insets = useSafeAreaInsets();
   const [req, setReq] = useState<ConfirmRequest | null>(null);
   const [visible, setVisible] = useState(false);
-  const fade = useRef(new Animated.Value(0)).current;
-  const rise = useRef(new Animated.Value(0)).current;
+  const [fade] = useState(() => new Animated.Value(0));
+  const [rise] = useState(() => new Animated.Value(0));
 
   useEffect(
     () =>
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     ...shadow,
   },
-  title: { fontFamily: fonts.titleBold, fontSize: 21, color: colors.text, marginTop: 14, textAlign: 'center', letterSpacing: -0.3 },
+  title: { fontFamily: fonts.title, fontSize: 18.5, color: colors.text, marginTop: 14, textAlign: 'center', letterSpacing: -0.3 },
   message: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.label2, marginTop: 6, textAlign: 'center', paddingHorizontal: 8 },
   yes: {
     marginTop: 22,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  yesText: { fontFamily: fonts.title, fontSize: 17, color: '#fff' },
+  yesText: { fontFamily: fonts.title, fontSize: 15.5, color: '#fff' },
   cancel: { marginTop: 8, alignSelf: 'stretch', height: 50, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fill },
   cancelText: { fontFamily: fonts.title, fontSize: 16, color: colors.text },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },

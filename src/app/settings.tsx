@@ -1,16 +1,19 @@
-import { Share, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '@/store';
 import { Card, Chip, confirm, Field, Hero, IconTile, ListGroup, ListRow, NavBar, Row, Screen, SectionLabel, T } from '@/ui';
 import { colors, fonts } from '@/theme';
+import { BREED_KEYS, BREEDS, DogAvatar } from '@/components/DogAvatar';
+import { haptic } from '@/ui';
 
 const currencies = ['₱', '$', '€', '£', '¥', '₩', '₹', 'RM', 'S$'];
 
 export default function Settings() {
   const { state, update, reset } = useStore();
   const setProfile = (p: Partial<typeof state.profile>) => update((s) => ({ ...s, profile: { ...s.profile, ...p } }));
-  const initial = (state.profile.name.trim()[0] ?? 'K').toUpperCase();
-  const counts = `${state.notes.length} notes · ${state.lists.length} lists · ${state.yearPlans.length} year plans`;
+  const avatar = state.profile.avatar ?? 'shiba';
+  const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  const counts = `${n(state.notes.length, 'note')} · ${n(state.lists.length, 'list')} · ${n(state.yearPlans.length, 'year plan')}`;
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -18,14 +21,33 @@ export default function Settings() {
 
       {/* Profile */}
       <Hero style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 }}>
-        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.25)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: fonts.titleBold, fontSize: 24, color: '#fff' }}>{initial}</Text>
-        </View>
+        <DogAvatar breed={avatar} size={64} ring />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.title, fontSize: 20, color: '#fff' }}>{state.profile.name || 'Your Kahel'}</Text>
+          <Text style={{ fontFamily: fonts.title, fontSize: 18, color: '#fff' }}>{state.profile.name || 'Your Kahel'}</Text>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>{counts}</Text>
         </View>
       </Hero>
+
+      <SectionLabel title="Your buddy" />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ paddingHorizontal: 18, gap: 12, paddingBottom: 4 }}>
+        {BREED_KEYS.map((k) => {
+          const on = avatar === k;
+          return (
+            <Pressable
+              key={k}
+              onPress={() => { haptic.tap(); setProfile({ avatar: k }); }}
+              accessibilityLabel={BREEDS[k].name}
+              accessibilityState={{ selected: on }}
+              style={({ pressed }) => [{ alignItems: 'center', gap: 6 }, pressed && { transform: [{ scale: 0.94 }] }]}
+            >
+              <View style={{ padding: 3, borderRadius: 40, borderWidth: 2.5, borderColor: on ? colors.primary : 'transparent' }}>
+                <DogAvatar breed={k} size={62} />
+              </View>
+              <Text style={{ fontFamily: on ? fonts.bodyBold : fonts.body, fontSize: 12.5, color: on ? colors.primaryDark : colors.label2 }}>{BREEDS[k].name}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       <SectionLabel title="Profile" />
       <Card>

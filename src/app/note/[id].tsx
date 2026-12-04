@@ -284,12 +284,12 @@ export default function NoteEditor() {
             value={note.title}
             onChangeText={(title) => patch({ title })}
             placeholder="Title"
-            placeholderTextColor="#C9B3A2"
+            placeholderTextColor={colors.placeholder}
             returnKeyType="next"
             onSubmitEditing={() => blocks[0] && focusBlock(blocks[0].id, 0)}
             {...submitProps}
             underlineColorAndroid="transparent"
-            style={[{ fontFamily: fonts.titleBold, fontSize: 28, color: colors.text, paddingVertical: 6 }, plain]}
+            style={[{ fontFamily: fonts.title, fontSize: 24, letterSpacing: -0.5, color: colors.text, paddingVertical: 6 }, plain]}
           />
           <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginBottom: 10 }}>
             Edited {new Date(note.updatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
@@ -328,17 +328,17 @@ export default function NoteEditor() {
             return (
               <View key={b.id} style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: heading && i > 0 ? 8 : 0 }}>
                 {b.type === 'check' && (
-                  <View style={{ paddingTop: 5, marginRight: 10 }}>
+                  <View style={{ paddingTop: 3.5, marginRight: 10 }}>
                     <Checkbox checked={!!b.checked} onPress={() => setBlock(b.id, { checked: !b.checked })} />
                   </View>
                 )}
                 {b.type === 'bullet' && (
-                  <View style={{ width: 24, height: 34, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 22, height: 31, alignItems: 'center', justifyContent: 'center' }}>
                     <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} />
                   </View>
                 )}
                 {b.type === 'number' && (
-                  <Text style={{ minWidth: 26, paddingTop: 4, lineHeight: 26, fontFamily: fonts.title, fontSize: 16, color: colors.primary }}>{nums[i]}.</Text>
+                  <Text style={{ minWidth: 24, paddingTop: 4, lineHeight: 23, fontFamily: fonts.title, fontSize: 14.5, color: colors.primary }}>{nums[i]}.</Text>
                 )}
                 <TextInput
                   ref={(r) => { if (r) refs.current.set(b.id, r); else refs.current.delete(b.id); }}
@@ -353,7 +353,7 @@ export default function NoteEditor() {
                   scrollEnabled={false}
                   underlineColorAndroid="transparent"
                   placeholder={onlyEmpty ? 'Start writing…' : b.type === 'check' ? 'To-do' : isListType(b.type) ? 'List item' : heading ? 'Heading' : ''}
-                  placeholderTextColor="#C9B3A2"
+                  placeholderTextColor={colors.placeholder}
                   style={[
                     {
                       flex: 1,
@@ -361,8 +361,8 @@ export default function NoteEditor() {
                       paddingHorizontal: 0,
                       textAlignVertical: 'top',
                       fontFamily: blockFont(b),
-                      fontSize: heading ? 23 : 17,
-                      lineHeight: heading ? 31 : 26,
+                      fontSize: heading ? 20 : 15.5,
+                      lineHeight: heading ? 27 : 23,
                       color: done ? colors.muted : colors.text,
                       textDecorationLine: deco || 'none',
                     },

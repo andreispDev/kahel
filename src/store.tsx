@@ -7,7 +7,7 @@ const KEY = 'kahel:data:v1';
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const sample = (): AppState => ({
-  profile: { name: '', currency: '₱' },
+  profile: { name: '', currency: '₱', avatar: 'shiba' },
   notes: [
     {
       id: uid(),

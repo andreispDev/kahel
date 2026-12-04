@@ -89,7 +89,7 @@ export type YearPlan = {
 };
 
 export type AppState = {
-  profile: { name: string; currency: string };
+  profile: { name: string; currency: string; avatar?: import('./components/DogAvatar').Breed };
   notes: Note[];
   lists: BuyList[];
   budget: { income: number; categories: Category[]; txns: Txn[] };

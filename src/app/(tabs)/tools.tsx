@@ -14,7 +14,7 @@ export default function Tools() {
           <Card key={t.key} style={{ width: '48.3%', minHeight: 136, justifyContent: 'space-between' }} onPress={() => router.push(`/tool/${t.key}`)}>
             <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <IconTile icon={t.icon} tint={t.tint} size={46} />
-              <Ionicons name="arrow-forward" size={16} color="#D2C4B8" />
+              <Ionicons name="arrow-forward" size={16} color={colors.chevron} />
             </Row>
             <View style={{ marginTop: 14 }}>
               <T v="h3">{t.name}</T>

@@ -85,7 +85,7 @@ export default function ListDetail() {
         />
 
         {/* Budget summary */}
-        <Hero colors={over ? gradients.danger : gradients.primary}>
+        <Hero colors={over ? gradients.danger : gradients.hero}>
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ flex: 1 }}>
               <Text style={heroText.label}>{over ? 'Over budget by' : 'Remaining'}</Text>
@@ -99,7 +99,7 @@ export default function ListDetail() {
                 <Text style={{ fontFamily: fonts.bodyBold, color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>Budget</Text>
                 <Ionicons name="pencil" size={11} color="rgba(255,255,255,0.8)" />
               </Row>
-              <Text style={{ fontFamily: fonts.title, color: '#fff', fontSize: 18 }}>{money(list.budget)}</Text>
+              <Text style={{ fontFamily: fonts.title, color: '#fff', fontSize: 16 }}>{money(list.budget)}</Text>
             </Pressable>
           </Row>
           <View style={{ marginVertical: 14 }}>
@@ -112,6 +112,7 @@ export default function ListDetail() {
           </Row>
         </Hero>
 
+        <View style={{ height: 16 }} />
         <Segment
           options={[
             { key: 'all', label: `All ${list.items.length}` },

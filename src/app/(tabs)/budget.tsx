@@ -100,7 +100,7 @@ export default function Budget() {
         </Row>
 
         {/* Overview */}
-        <Hero colors={left < 0 ? gradients.danger : gradients.primary}>
+        <Hero colors={left < 0 ? gradients.danger : gradients.hero}>
           <Text style={heroText.label}>{left < 0 ? 'Overspent' : 'Left this month'}</Text>
           <Text style={heroText.amount} numberOfLines={1} adjustsFontSizeToFit>{money(left)}</Text>
           <View style={{ marginTop: 14, marginBottom: 16 }}>
@@ -191,7 +191,7 @@ export default function Budget() {
               value={txn.kind}
               onChange={(kind) => setTxn({ ...txn, kind, categoryId: kind === 'expense' ? txn.categoryId ?? categories[0]?.id ?? null : txn.categoryId })}
             />
-            <Field label="Amount" value={txn.amount} onChangeText={(amount) => setTxn({ ...txn, amount })} keyboardType="decimal-pad" placeholder="0" autoFocus={!txn.id} style={{ fontSize: 26, fontFamily: fonts.title }} />
+            <Field label="Amount" value={txn.amount} onChangeText={(amount) => setTxn({ ...txn, amount })} keyboardType="decimal-pad" placeholder="0" autoFocus={!txn.id} style={{ fontSize: 22, fontFamily: fonts.title }} />
             {txn.kind === 'expense' && (
               <>
                 <T v="label" style={{ marginBottom: 8, marginLeft: 4 }}>Category</T>

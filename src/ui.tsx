@@ -1,4 +1,4 @@
-import React, { Children, isValidElement, useEffect, useRef } from "react";
+import React, { Children, isValidElement, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Animated,
@@ -32,16 +32,18 @@ import {
   gradients,
   radius,
   shadow,
+  shadowLg,
   Tint,
   tints,
 } from "./theme";
 import { ICONS, resolveIcon } from "./icons";
 import { confirmChannel } from "./confirmChannel";
+import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 /** Floating tab bar: its height and its gap above the bottom safe area. */
-export const TAB_BAR_HEIGHT = 64;
+export const TAB_BAR_HEIGHT = 60;
 export const TAB_BAR_GAP = 10;
 
 /* ---------- Haptics ---------- */
@@ -64,50 +66,15 @@ export const haptic = {
 /* ---------- Text ---------- */
 type Variant = "h1" | "h2" | "h3" | "body" | "small" | "label" | "big";
 const variants: Record<Variant, TextStyle> = {
-  big: {
-    fontFamily: fonts.titleBold,
-    fontSize: 36,
-    color: colors.text,
-    letterSpacing: -0.8,
-  },
-  h1: {
-    fontFamily: fonts.titleBold,
-    fontSize: 32,
-    color: colors.text,
-    letterSpacing: -0.6,
-  },
-  h2: {
-    fontFamily: fonts.title,
-    fontSize: 20,
-    color: colors.text,
-    letterSpacing: -0.3,
-  },
-  h3: {
-    fontFamily: fonts.title,
-    fontSize: 16.5,
-    color: colors.text,
-    letterSpacing: -0.2,
-  },
-  body: {
-    fontFamily: fonts.body,
-    fontSize: 15.5,
-    color: colors.text,
-    lineHeight: 21,
-  },
-  small: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    color: colors.muted,
-    lineHeight: 18,
-  },
-  label: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 12,
-    color: colors.muted,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-  },
+  big: { fontFamily: fonts.titleBold, fontSize: 30, color: colors.text, letterSpacing: -0.8 },
+  h1: { fontFamily: fonts.title, fontSize: 27, color: colors.text, letterSpacing: -0.7 },
+  h2: { fontFamily: fonts.title, fontSize: 17.5, color: colors.text, letterSpacing: -0.3 },
+  h3: { fontFamily: fonts.titleMedium, fontSize: 15, color: colors.text, letterSpacing: -0.15 },
+  body: { fontFamily: fonts.body, fontSize: 14.5, color: colors.text, lineHeight: 20 },
+  small: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted, lineHeight: 17 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.muted, letterSpacing: 0.6, textTransform: "uppercase" },
 };
+
 export function T({
   v = "body",
   style,
@@ -125,6 +92,11 @@ export function T({
     </Text>
   );
 }
+
+/** Real background blur where the platform supports it from styles (web). */
+export const glassWeb = (Platform.OS === "web"
+  ? { backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)" }
+  : {}) as ViewStyle;
 
 /* ---------- Layout ---------- */
 export function Screen({
@@ -175,7 +147,7 @@ export function Rise({
   distance?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.spring(v, {
       toValue: 1,
@@ -338,10 +310,34 @@ export function Sheen({
   );
 }
 
-/** Big gradient card with soft light blobs, for balances and totals. */
+/** Soft radial light in the corners of a Hero (orange on espresso, white on coloured cards). */
+function HeroGlow({ dark }: { dark: boolean }) {
+  const a = dark ? "#FF6A1F" : "#FFFFFF";
+  const b = dark ? "#FFB066" : "#FFFFFF";
+  const id = dark ? "kh-glow-dark" : "kh-glow-light";
+  return (
+    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Defs>
+        <RadialGradient id={`${id}-a`} cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor={a} stopOpacity={dark ? 0.5 : 0.3} />
+          <Stop offset="0.55" stopColor={a} stopOpacity={dark ? 0.16 : 0.1} />
+          <Stop offset="1" stopColor={a} stopOpacity={0} />
+        </RadialGradient>
+        <RadialGradient id={`${id}-b`} cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor={b} stopOpacity={dark ? 0.12 : 0.16} />
+          <Stop offset="1" stopColor={b} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx="100%" cy="0%" r="170" fill={`url(#${id}-a)`} />
+      <Circle cx="0%" cy="100%" r="140" fill={`url(#${id}-b)`} />
+    </Svg>
+  );
+}
+
+/** Big gradient card for balances and totals. Default: espresso with a warm orange glow. */
 export function Hero({
   children,
-  colors: stops = gradients.primary,
+  colors: stops = gradients.hero,
   style,
   onPress,
 }: {
@@ -350,6 +346,7 @@ export function Hero({
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
 }) {
+  const dark = stops === gradients.hero;
   const body = (
     <LinearGradient
       colors={stops}
@@ -357,24 +354,13 @@ export function Hero({
       end={{ x: 1, y: 1 }}
       style={[styles.hero, style]}
     >
-      <View
-        style={[
-          styles.blob,
-          { width: 220, height: 220, right: -70, top: -90, opacity: 0.22 },
-        ]}
-      />
-      <View
-        style={[
-          styles.blob,
-          { width: 140, height: 140, right: 50, bottom: -80, opacity: 0.14 },
-        ]}
-      />
-      <Sheen radius={radius.xl} strength={0.7} />
-      <View style={styles.heroRing} pointerEvents="none" />
+      <HeroGlow dark={dark} />
+      {!dark && <Sheen radius={radius.xl} strength={0.7} />}
+      <View style={[styles.heroRing, dark && { borderColor: "rgba(255,255,255,0.08)" }]} pointerEvents="none" />
       {children}
     </LinearGradient>
   );
-  const wrapStyle = [{ borderRadius: radius.xl }, glow(stops[1])];
+  const wrapStyle = [{ borderRadius: radius.xl }, shadowLg];
   if (!onPress) return <View style={wrapStyle}>{body}</View>;
   return (
     <Pressable
@@ -396,26 +382,18 @@ export function HeroStat({
   value: string;
   align?: "left" | "right" | "center";
 }) {
+  // Frosted-glass chip; `align` is kept for older callers but chips read best left-aligned.
+  void align;
   return (
-    <View
-      style={{
-        flexShrink: 1,
-        alignItems:
-          align === "left"
-            ? "flex-start"
-            : align === "right"
-              ? "flex-end"
-              : "center",
-      }}
-    >
-      <Text style={styles.heroLabel}>{label}</Text>
+    <View style={[styles.glassChip, glassWeb]}>
+      <Text style={styles.heroLabel} numberOfLines={1}>{label}</Text>
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
         style={{
           fontFamily: fonts.title,
           color: "#fff",
-          fontSize: 16,
+          fontSize: 14.5,
           letterSpacing: -0.2,
         }}
       >
@@ -428,12 +406,12 @@ export const heroText = {
   label: {
     fontFamily: fonts.bodyBold,
     color: "rgba(255,255,255,0.78)",
-    fontSize: 13,
+    fontSize: 12.5,
   } as TextStyle,
   amount: {
     fontFamily: fonts.titleBold,
     color: "#fff",
-    fontSize: 40,
+    fontSize: 34,
     letterSpacing: -1,
     marginTop: 2,
   } as TextStyle,
@@ -580,7 +558,7 @@ export function SectionLabel({
           <Text
             style={{
               fontFamily: fonts.title,
-              fontSize: 15,
+              fontSize: 14,
               color: colors.primary,
             }}
           >
@@ -662,7 +640,7 @@ export function ListRow({
         <View style={{ flex: 1, minHeight: 34, justifyContent: "center" }}>
           <T
             v="body"
-            style={[{ fontFamily: fonts.bodyBold, fontSize: 15.5 }, titleStyle]}
+            style={[{ fontFamily: fonts.titleMedium, fontSize: 14.5 }, titleStyle]}
             numberOfLines={1}
           >
             {title}
@@ -679,18 +657,22 @@ export function ListRow({
         {right}
         {value !== undefined ? (
           <Text
+            numberOfLines={1}
             style={{
               fontFamily: fonts.title,
-              fontSize: 16,
+              fontSize: 15,
               color: valueColor ?? colors.text,
               letterSpacing: -0.2,
+              textAlign: "right",
+              // Same width on every row, so progress bars underneath line up.
+              minWidth: children ? 84 : undefined,
             }}
           >
             {value}
           </Text>
         ) : null}
         {chevron ? (
-          <Ionicons name="chevron-forward" size={16} color="#CDBFB3" />
+          <Ionicons name="chevron-forward" size={16} color={colors.chevron} />
         ) : null}
       </Row>
       {divider ? (
@@ -725,7 +707,8 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   small?: boolean;
 }) {
-  const h = small ? 38 : 52;
+  const h = small ? 40 : 52;
+  const padX = small ? 12 : 18;
   const r = small ? 12 : 16;
   const fg = {
     primary: "#fff",
@@ -738,11 +721,13 @@ export function Button({
     <>
       {icon ? <Ionicons name={icon} size={small ? 16 : 19} color={fg} /> : null}
       <Text
+        numberOfLines={1}
         style={{
           fontFamily: fonts.title,
-          fontSize: small ? 14.5 : 16.5,
+          fontSize: small ? 13.5 : 15.5,
           color: fg,
           letterSpacing: -0.1,
+          flexShrink: 1,
         }}
       >
         {title}
@@ -770,7 +755,7 @@ export function Button({
           colors={stops}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.btn, { height: h, borderRadius: r }]}
+          style={[styles.btn, { height: h, borderRadius: r, paddingHorizontal: padX }]}
         >
           <Sheen radius={r} />
           <View
@@ -799,7 +784,7 @@ export function Button({
       onPress={press}
       style={({ pressed }) => [
         styles.btn,
-        { height: h, borderRadius: r, backgroundColor: bg },
+        { height: h, borderRadius: r, backgroundColor: bg, paddingHorizontal: padX },
         pressed && styles.pressed,
         style,
       ]}
@@ -832,8 +817,9 @@ export function IconBtn({
       hitSlop={8}
       style={({ pressed }) => [
         styles.iconBtn,
-        { backgroundColor: bg },
-        bg === "#fff" && shadow,
+        bg === "#fff"
+          ? [styles.iconGlass, glassWeb]
+          : { backgroundColor: bg },
         pressed && styles.pressed,
       ]}
     >
@@ -908,7 +894,7 @@ export function Field({
         </T>
       ) : null}
       <TextInput
-        placeholderTextColor="#C2B3A6"
+        placeholderTextColor={colors.muted}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);
@@ -942,7 +928,7 @@ export function SearchField({
   return (
     <Row
       style={{
-        backgroundColor: "#EDE4DC",
+        backgroundColor: colors.control,
         borderRadius: 12,
         paddingHorizontal: 10,
         height: 40,
@@ -958,7 +944,7 @@ export function SearchField({
         placeholderTextColor={colors.muted}
         style={{
           flex: 1,
-          fontSize: 16,
+          fontSize: 15,
           color: colors.text,
           fontFamily: fonts.body,
           paddingVertical: 0,
@@ -979,7 +965,7 @@ export function SearchField({
 /** Round check like iOS Reminders. */
 /** Little bounce when a checkbox is ticked. */
 function CheckPop({ checked, children }: { checked: boolean; children: React.ReactNode }) {
-  const v = useRef(new Animated.Value(1)).current;
+  const [v] = useState(() => new Animated.Value(1));
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -1019,7 +1005,7 @@ export function Checkbox({
         </LinearGradient>
       ) : (
         <View
-          style={[styles.check, { borderWidth: 2, borderColor: "#D9CBBF" }]}
+          style={[styles.check, { borderWidth: 2, borderColor: colors.chevron }]}
         />
       )}
       </CheckPop>
@@ -1040,7 +1026,7 @@ export function Progress({
 }) {
   const pct = Math.max(0, Math.min(1, isFinite(value) ? value : 0));
   const stops: readonly [string, string, ...string[]] = light
-    ? ["#FFFFFF", "#FFF1E3"]
+    ? ["#FFC08F", "#FF6A1F"]
     : color === colors.danger
       ? gradients.danger
       : color === colors.success
@@ -1051,7 +1037,7 @@ export function Progress({
       style={{
         height,
         borderRadius: height,
-        backgroundColor: light ? "rgba(255,255,255,0.25)" : colors.fill,
+        backgroundColor: light ? "rgba(255,255,255,0.16)" : colors.fill,
         overflow: "hidden",
       }}
     >
@@ -1099,7 +1085,7 @@ export function Chip({
       <Text
         style={{
           fontFamily: fonts.titleMedium,
-          fontSize: 14,
+          fontSize: 13,
           color: active ? "#fff" : colors.label2,
         }}
       >
@@ -1115,7 +1101,6 @@ export function Chip({
       }}
       style={({ pressed }) => [
         { borderRadius: radius.pill },
-        active && glow(),
         pressed && styles.pressed,
       ]}
     >
@@ -1157,21 +1142,49 @@ export function Segment<K extends string>({
   value: K;
   onChange: (k: K) => void;
 }) {
+  const [w, setW] = useState(0);
+  const idx = Math.max(0, options.findIndex((o) => o.key === value));
+  const [x] = useState(() => new Animated.Value(idx));
+  useEffect(() => {
+    Animated.spring(x, { toValue: idx, damping: 20, stiffness: 240, mass: 0.8, useNativeDriver: Platform.OS !== "web" }).start();
+  }, [idx, x]);
+  const itemW = w ? (w - 6) / options.length : 0;
   return (
     <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
       style={{
         flexDirection: "row",
-        backgroundColor: "#EDE4DC",
+        backgroundColor: colors.control,
         borderRadius: 13,
         padding: 3,
         marginBottom: 18,
       }}
     >
+      {itemW > 0 && (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: "absolute",
+              top: 3,
+              bottom: 3,
+              left: 3,
+              width: itemW,
+              borderRadius: 10,
+              backgroundColor: "#fff",
+              transform: [{ translateX: Animated.multiply(x, itemW) }],
+            },
+            shadow,
+          ]}
+        />
+      )}
       {options.map((o) => {
         const on = o.key === value;
         return (
           <Pressable
             key={o.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
             onPress={() => {
               haptic.tap();
               onChange(o.key);
@@ -1186,7 +1199,7 @@ export function Segment<K extends string>({
                 alignItems: "center",
                 justifyContent: "center",
               },
-              on && { backgroundColor: "#fff", ...shadow },
+              on && !itemW && { backgroundColor: "#fff" },
             ]}
           >
             {o.icon ? (
@@ -1199,7 +1212,7 @@ export function Segment<K extends string>({
             <Text
               style={{
                 fontFamily: fonts.title,
-                fontSize: 14.5,
+                fontSize: 13.5,
                 color: on ? colors.text : colors.muted,
               }}
             >
@@ -1258,7 +1271,7 @@ export function Sheet({
 }) {
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = React.useState(visible);
-  const anim = React.useRef(new Animated.Value(0)).current;
+  const [anim] = useState(() => new Animated.Value(0));
   // Keep showing the last content while the sheet animates out
   // (callers often clear their draft state the moment they close it).
   const last = React.useRef({ title, children });
@@ -1322,7 +1335,7 @@ export function Sheet({
         >
           <View style={styles.grabber} />
           <Row style={{ marginBottom: 18 }}>
-            <T v="h2" style={{ flex: 1, fontSize: 22 }}>
+            <T v="h2" style={{ flex: 1, fontSize: 18 }}>
               {last.current.title}
             </T>
             <Pressable onPress={onClose} hitSlop={10} style={styles.sheetClose}>
@@ -1383,11 +1396,12 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.25)",
   },
   heroLabel: {
-    fontFamily: fonts.bodyBold,
-    color: "rgba(255,255,255,0.75)",
-    fontSize: 12,
+    fontFamily: fonts.body,
+    color: "rgba(255,255,255,0.68)",
+    fontSize: 11.5,
+    marginBottom: 2,
   },
-  blob: { position: "absolute", borderRadius: 999, backgroundColor: "#fff" },
+  blob: { position: "absolute", borderRadius: 999, overflow: "hidden" },
   btn: {
     flexDirection: "row",
     alignItems: "center",
@@ -1403,6 +1417,21 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  iconGlass: {
+    backgroundColor: "rgba(255,255,255,0.72)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(30,22,16,0.08)",
+  },
+  glassChip: {
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: 9,
+    paddingHorizontal: 11,
+    borderRadius: 14,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.16)",
+  },
   fab: {
     position: "absolute",
     right: 20,
@@ -1416,9 +1445,9 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.fill,
     borderRadius: radius.md,
     paddingHorizontal: 15,
-    paddingVertical: 13,
+    paddingVertical: 12,
     fontFamily: fonts.body,
-    fontSize: 16,
+    fontSize: 15,
     color: colors.text,
     borderWidth: 1.5,
     borderColor: "transparent",
@@ -1453,7 +1482,7 @@ export const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "#EBE2DA",
+    backgroundColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1462,7 +1491,7 @@ export const styles = StyleSheet.create({
     width: 38,
     height: 5,
     borderRadius: 3,
-    backgroundColor: "#DCCFC4",
+    backgroundColor: colors.chevron,
     marginBottom: 14,
   },
 });

@@ -29,7 +29,7 @@ export function Todos() {
           returnKeyType="done"
           submitBehavior="submit"
           placeholder="Add a to-do…"
-          placeholderTextColor="#C9B3A2"
+          placeholderTextColor={colors.placeholder}
           style={{ flex: 1, paddingVertical: 8, fontSize: 16, color: colors.text, fontFamily: fonts.body }}
         />
         <IconBtn name="add" onPress={add} bg={colors.primary} color="#fff" />
@@ -49,7 +49,7 @@ export function Todos() {
               <Checkbox checked={t.done} onPress={() => update((s) => ({ ...s, todos: s.todos.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)) }))} />
               <T style={[{ flex: 1, fontSize: 16 }, t.done && { textDecorationLine: 'line-through', color: colors.muted }]}>{t.text}</T>
               <Pressable hitSlop={10} onPress={() => update((s) => ({ ...s, todos: s.todos.filter((x) => x.id !== t.id) }))}>
-                <Ionicons name="close-circle" size={22} color="#E3CBB8" />
+                <Ionicons name="close-circle" size={22} color={colors.chevron} />
               </Pressable>
             </Row>
           </Card>
@@ -122,7 +122,7 @@ export function Goals() {
       <Sheet visible={!!deposit} onClose={() => setDeposit(null)} title={deposit?.amount.startsWith('-') ? 'Withdraw' : 'Add savings'}>
         {deposit && (
           <>
-            <Field label="Amount" value={deposit.amount.replace('-', '')} onChangeText={(a) => setDeposit({ ...deposit, amount: (deposit.amount.startsWith('-') ? '-' : '') + a })} keyboardType="decimal-pad" autoFocus placeholder="0" style={{ fontSize: 26, fontFamily: fonts.title }} />
+            <Field label="Amount" value={deposit.amount.replace('-', '')} onChangeText={(a) => setDeposit({ ...deposit, amount: (deposit.amount.startsWith('-') ? '-' : '') + a })} keyboardType="decimal-pad" autoFocus placeholder="0" style={{ fontSize: 22, fontFamily: fonts.title }} />
             <Button title="Save" icon="checkmark" onPress={() => {
               const amt = toNum(deposit.amount);
               setGoals((gs) => gs.map((g) => (g.id === deposit.id ? { ...g, saved: Math.max(0, g.saved + amt) } : g)));
@@ -192,7 +192,7 @@ export function Countdowns() {
           <Card key={c.id} style={{ marginBottom: 10 }} onLongPress={() => confirm('Delete countdown?', c.name, () => update((s) => ({ ...s, countdowns: s.countdowns.filter((x) => x.id !== c.id) })))}>
             <Row>
               <View style={{ width: 70, height: 70, borderRadius: 22, backgroundColor: n < 0 ? '#EEE' : colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.titleBold, fontSize: 26, color: n < 0 ? colors.muted : colors.primaryDark }}>{Math.abs(n)}</Text>
+                <Text style={{ fontFamily: fonts.titleBold, fontSize: 22, color: n < 0 ? colors.muted : colors.primaryDark }}>{Math.abs(n)}</Text>
                 <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.muted }}>days</Text>
               </View>
               <View style={{ flex: 1 }}>

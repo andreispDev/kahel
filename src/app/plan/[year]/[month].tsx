@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { toNum, uid, useMoney, useStore } from '@/store';
 import { Button, Card, Chip, confirm, Empty, Field, IconBtn, IconTile, NavBar, Row, Screen, Sheen, Sheet, T } from '@/ui';
-import { colors, fonts, glow, gradients } from '@/theme';
+import { colors, fonts, gradients, shadowLg } from '@/theme';
 import { emptyAdjust, GROUPS, monthIsCustom, MONTHS, MONTHS_SHORT, resolveMonth, ResolvedLine, summarize } from '@/yearplan';
 import type { MonthAdjust, PlanGroup, PlanLine, YearPlan } from '@/types';
 
@@ -149,17 +149,17 @@ export default function PlanMonth() {
 
   /* ---------- UI ---------- */
   const footer = (
-    <View style={[{ marginHorizontal: 14, marginBottom: 10, borderRadius: 22 }, glow('#24170F')]}>
+    <View style={[{ marginHorizontal: 14, marginBottom: 10, borderRadius: 22 }, shadowLg]}>
       <LinearGradient colors={gradients.dark} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, flexDirection: 'row', overflow: 'hidden' }}>
         <Sheen radius={22} strength={0.35} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.bodyBold, color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>Take-home</Text>
-          <Text style={{ fontFamily: fonts.title, color: '#fff', fontSize: 20, letterSpacing: -0.3 }}>{money(sum.net)}</Text>
+          <Text style={{ fontFamily: fonts.title, color: '#fff', fontSize: 18, letterSpacing: -0.3 }}>{money(sum.net)}</Text>
         </View>
         <View style={{ width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.2)', marginHorizontal: 12 }} />
         <View style={{ flex: 1, alignItems: 'flex-end' }}>
           <Text style={{ fontFamily: fonts.bodyBold, color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>{sum.left < 0 ? 'Short by' : 'Free money'}</Text>
-          <Text style={{ fontFamily: fonts.title, color: sum.left < 0 ? '#FF9A8F' : '#7FE6AE', fontSize: 20, letterSpacing: -0.3 }}>{money(Math.abs(sum.left))}</Text>
+          <Text style={{ fontFamily: fonts.title, color: sum.left < 0 ? '#FF9A8F' : '#7FE6AE', fontSize: 18, letterSpacing: -0.3 }}>{money(Math.abs(sum.left))}</Text>
         </View>
       </LinearGradient>
     </View>
@@ -239,10 +239,10 @@ export default function PlanMonth() {
                         <T style={l.skipped ? { color: colors.muted, textDecorationLine: 'line-through' } : undefined}>{l.name}</T>
                         {l.extra && <Badge text="one-time" color="#7C5CD6" bg="#EBDDFF" />}
                         {l.changed && <Badge text={`usually ${money(l.usual)}`} color="#B7791F" bg="#FFF4C2" />}
-                        {l.skipped && <Badge text="skipped this month" color={colors.muted} bg="#F2EAE3" />}
+                        {l.skipped && <Badge text="skipped this month" color={colors.muted} bg={colors.fill} />}
                       </View>
                       <T v="h3" style={l.skipped ? { color: colors.muted } : undefined}>{money(l.amount)}</T>
-                      <Ionicons name="chevron-forward" size={16} color="#D9C3B1" />
+                      <Ionicons name="chevron-forward" size={16} color={colors.chevron} />
                     </Row>
                   </Pressable>
                 ))}
@@ -290,7 +290,7 @@ export default function PlanMonth() {
               keyboardType="decimal-pad"
               placeholder="0"
               autoFocus={draft.mode === 'month'}
-              style={{ fontSize: 24, fontFamily: fonts.title }}
+              style={{ fontSize: 21, fontFamily: fonts.title }}
             />
             {draft.mode !== 'month' && (
               <Row style={{ flexWrap: 'wrap', marginBottom: 14 }}>
@@ -341,7 +341,7 @@ export default function PlanMonth() {
 
       {/* Income sheet */}
       <Sheet visible={incomeDraft !== null} onClose={() => setIncomeDraft(null)} title={isUsual ? 'Usual monthly income' : `Income in ${MONTHS[m]}`}>
-        <Field label="Amount before deductions" value={incomeDraft ?? ''} onChangeText={setIncomeDraft} keyboardType="decimal-pad" autoFocus placeholder="40,000" style={{ fontSize: 24, fontFamily: fonts.title }} />
+        <Field label="Amount before deductions" value={incomeDraft ?? ''} onChangeText={setIncomeDraft} keyboardType="decimal-pad" autoFocus placeholder="40,000" style={{ fontSize: 21, fontFamily: fonts.title }} />
         {isUsual ? (
           <Button title="Save" icon="checkmark" onPress={() => saveIncome('all')} />
         ) : (

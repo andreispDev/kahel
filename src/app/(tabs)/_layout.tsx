@@ -4,7 +4,9 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts } from '@/theme';
+import { colors, shadowLg } from '@/theme';
+
+const PILL = 50;
 import { haptic, TAB_BAR_GAP, TAB_BAR_HEIGHT, type IconName } from '@/ui';
 
 const native = Platform.OS !== 'web';
@@ -18,16 +20,24 @@ const tabs: { name: string; title: string; icon: IconName; iconOn: IconName }[] 
   { name: 'tools', title: 'Tools', icon: 'apps-outline', iconOn: 'apps' },
 ];
 
-/** Frosted-glass background. */
+/** Frosted-glass background: real blur on iPhone and web, soft translucent white on Android. */
 function GlassBackground() {
   return (
-    <View style={[StyleSheet.absoluteFill, { borderRadius: 28, overflow: 'hidden' }]}>
+    <View style={[StyleSheet.absoluteFill, { borderRadius: 30, overflow: 'hidden' }]}>
       {Platform.OS === 'ios' ? (
-        <BlurView tint="systemChromeMaterialLight" intensity={90} style={StyleSheet.absoluteFill} />
+        <BlurView tint="systemChromeMaterialLight" intensity={80} style={StyleSheet.absoluteFill} />
       ) : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.95)' }]} />
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: Platform.OS === 'web' ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.94)' },
+            Platform.OS === 'web' && ({ backdropFilter: 'blur(24px) saturate(180%)', WebkitBackdropFilter: 'blur(24px) saturate(180%)' } as object),
+          ]}
+        />
       )}
-      <View style={[StyleSheet.absoluteFill, { borderRadius: 28, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(60,35,15,0.10)' }]} />
+      {/* top highlight + hairline edge, like light catching glass */}
+      <View style={[StyleSheet.absoluteFill, { borderRadius: 30, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(30,20,12,0.10)' }]} />
+      <View style={{ position: 'absolute', top: 0, left: 20, right: 20, height: 1, backgroundColor: 'rgba(255,255,255,0.9)' }} />
     </View>
   );
 }
@@ -37,7 +47,7 @@ function GlassTabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(0);
   const itemW = width / state.routes.length;
-  const x = useRef(new Animated.Value(0)).current;
+  const [x] = useState(() => new Animated.Value(0));
   const placed = useRef(false);
 
   useEffect(() => {
@@ -56,13 +66,13 @@ function GlassTabBar({ state, emitter, navigateToTab }: TabBarProps) {
       style={[
         styles.bar,
         { bottom: Math.max(insets.bottom, 8) + TAB_BAR_GAP },
-        Platform.OS === 'web' && ({ boxShadow: '0 10px 30px rgba(90,50,20,0.16)' } as object),
+        shadowLg,
       ]}
     >
       <GlassBackground />
       <View style={{ flex: 1, flexDirection: 'row' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {itemW > 0 && (
-          <Animated.View pointerEvents="none" style={[styles.pill, { width: itemW - 12, transform: [{ translateX: x }] }]} />
+          <Animated.View pointerEvents="none" style={[styles.pill, { left: (itemW - PILL) / 2, transform: [{ translateX: x }] }]} />
         )}
         {state.routes.map((route, i) => {
           const meta = tabs.find((t) => t.name === route.name) ?? tabs[0];
@@ -82,13 +92,12 @@ function GlassTabBar({ state, emitter, navigateToTab }: TabBarProps) {
 }
 
 function TabItem({ title, icon, focused, onPress }: { title: string; icon: IconName; focused: boolean; onPress: () => void }) {
-  const s = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  const [s] = useState(() => new Animated.Value(focused ? 1 : 0));
   useEffect(() => {
     Animated.spring(s, { toValue: focused ? 1 : 0, useNativeDriver: native, damping: 12, stiffness: 260 }).start();
   }, [focused, s]);
-  const scale = s.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
-  const lift = s.interpolate({ inputRange: [0, 1], outputRange: [0, -1.5] });
-  const color = focused ? colors.primary : '#A8978A';
+  const scale = s.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
+  const color = focused ? colors.primary : '#8F867E';
   return (
     <Pressable
       onPress={onPress}
@@ -97,10 +106,9 @@ function TabItem({ title, icon, focused, onPress }: { title: string; icon: IconN
       accessibilityLabel={title}
       style={styles.item}
     >
-      <Animated.View style={{ transform: [{ translateY: lift }, { scale }] }}>
-        <Ionicons name={icon} size={22} color={color} />
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Ionicons name={icon} size={23} color={color} />
       </Animated.View>
-      <Animated.Text numberOfLines={1} style={[styles.label, { color }]}>{title}</Animated.Text>
     </Pressable>
   );
 }
@@ -111,7 +119,7 @@ function TabItem({ title, icon, focused, onPress }: { title: string; icon: IconN
  */
 function TabSwipe({ name, go, children }: { name: string; go: (name: string) => void; children: React.ReactNode }) {
   const index = tabs.findIndex((t) => t.name === name);
-  const dx = useRef(new Animated.Value(0)).current;
+  const [dx] = useState(() => new Animated.Value(0));
   const nav = useRef({ index, go });
   nav.current = { index, go };
 
@@ -181,25 +189,19 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    left: 22,
+    right: 22,
     height: TAB_BAR_HEIGHT,
-    borderRadius: 28,
-    padding: 6,
-    elevation: 10,
-    shadowColor: '#5A3214',
-    shadowOpacity: 0.14,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
+    borderRadius: 30,
+    padding: 5,
   },
   pill: {
     position: 'absolute',
-    left: 6,
-    top: 0,
-    bottom: 0,
-    borderRadius: 22,
+    top: 2,
+    bottom: 2,
+    width: PILL,
+    borderRadius: 18,
     backgroundColor: colors.primaryTint,
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  label: { fontFamily: fonts.titleMedium, fontSize: 11, lineHeight: 14 },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
