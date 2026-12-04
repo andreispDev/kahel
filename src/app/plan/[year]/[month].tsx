@@ -4,7 +4,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { toNum, uid, useMoney, useStore } from '@/store';
-import { Button, Card, Chip, confirm, Empty, Field, IconBtn, IconTile, NavBar, Row, Screen, Sheen, Sheet, T } from '@/ui';
+import { Button, Card, Chip, confirm, Empty, Field, haptic, IconBtn, IconName, IconTile, NavBar, Row, Screen, Sheen, Sheet, T } from '@/ui';
+import { showActions } from '@/actionChannel';
+import { breakdownGroups, PlanBreakdown } from '@/components/PlanBreakdown';
 import { colors, fonts, gradients, shadowLg } from '@/theme';
 import { emptyAdjust, GROUPS, monthIsCustom, MONTHS, MONTHS_SHORT, resolveMonth, ResolvedLine, summarize } from '@/yearplan';
 import type { MonthAdjust, PlanGroup, PlanLine, YearPlan } from '@/types';
@@ -134,6 +136,29 @@ export default function PlanMonth() {
     setIncomeDraft(null);
   };
 
+  const removeLine = (l: ResolvedLine) =>
+    confirm(`Remove ${l.name}?`, isUsual ? 'It will be removed from every month.' : `It will be removed from ${MONTHS[m]}.`, () => {
+      if (isUsual) patchPlan((p) => ({ ...p, lines: p.lines.filter((x: PlanLine) => x.id !== l.id) }));
+      else patchMonth((a) => ({ ...a, extras: a.extras.filter((e) => e.id !== l.id) }));
+    }, 'Remove');
+
+  const lineActions = (l: ResolvedLine) => {
+    haptic.impact();
+    const monthLine = !isUsual && !l.extra;
+    showActions({
+      title: l.name,
+      subtitle: `${money(l.amount)} · ${isUsual ? 'every month' : MONTHS[m]}`,
+      actions: [
+        { label: 'Edit', icon: 'create-outline', onPress: () => openLine(l) },
+        ...(monthLine
+          ? [{ label: l.skipped ? `Include in ${MONTHS[m]}` : `Skip in ${MONTHS[m]}`, icon: (l.skipped ? 'add-circle-outline' : 'remove-circle-outline') as IconName, onPress: () => toggleSkip(l.id) }]
+          : []),
+        ...(monthLine && l.changed ? [{ label: `Back to usual (${money(l.usual)})`, icon: 'refresh' as IconName, onPress: () => resetLine(l.id) }] : []),
+        ...(!monthLine ? [{ label: 'Remove', icon: 'trash-outline' as IconName, danger: true, onPress: () => removeLine(l) }] : []),
+      ],
+    });
+  };
+
   const openLine = (l: ResolvedLine) => {
     if (isUsual) return setDraft({ mode: 'usual', id: l.id, name: l.name, amount: String(l.amount || ''), group: l.group });
     if (l.extra) return setDraft({ mode: 'extra', id: l.id, name: l.name, amount: String(l.amount || ''), group: l.group });
@@ -233,7 +258,7 @@ export default function PlanMonth() {
               <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
                 {lines.length === 0 && <T v="small" style={{ paddingVertical: 12 }}>{g.hint}</T>}
                 {lines.map((l, i) => (
-                  <Pressable key={l.id} onPress={() => openLine(l)} style={({ pressed }) => [{ paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }, pressed && { opacity: 0.6 }]}>
+                  <Pressable key={l.id} onPress={() => openLine(l)} onLongPress={() => lineActions(l)} delayLongPress={350} style={({ pressed }) => [{ paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }, pressed && { opacity: 0.6 }]}>
                     <Row>
                       <View style={{ flex: 1 }}>
                         <T style={l.skipped ? { color: colors.muted, textDecorationLine: 'line-through' } : undefined}>{l.name}</T>
@@ -262,18 +287,17 @@ export default function PlanMonth() {
           );
         })}
 
-        {/* Breakdown */}
+        {/* Breakdown — same layout as the whole-year card */}
         <T v="h3" style={{ marginTop: 14, marginBottom: 8 }}>The math</T>
-        <Card style={{ gap: 4 }}>
-          <MathRow label="Income" value={money(sum.gross)} />
-          <MathRow label="− Deductions" value={money(sum.deductions)} />
-          <MathRow label="= Take-home" value={money(sum.net)} strong />
-          <MathRow label="− Savings" value={money(sum.savings)} />
-          {sum.bills > 0 && <MathRow label="− Bills" value={money(sum.bills)} />}
-          <MathRow label="− Budget" value={money(sum.budget)} />
-          {sum.wants > 0 && <MathRow label="− Wants" value={money(sum.wants)} />}
-          <MathRow label={sum.left < 0 ? '= Short by' : '= Free money'} value={money(Math.abs(sum.left))} strong color={sum.left < 0 ? colors.danger : colors.success} />
-        </Card>
+        <PlanBreakdown
+          breed={state.profile.avatar}
+          kicker={isUsual ? 'math · usual month' : `math · ${MONTHS[m]}`}
+          gross={sum.gross}
+          net={sum.net}
+          left={sum.left}
+          groups={breakdownGroups(resolved.lines)}
+          money={money}
+        />
       </Screen>
 
       {/* Item sheet */}
@@ -383,11 +407,3 @@ function Badge({ text, color, bg }: { text: string; color: string; bg: string })
   );
 }
 
-function MathRow({ label, value, strong, color }: { label: string; value: string; strong?: boolean; color?: string }) {
-  return (
-    <Row style={{ justifyContent: 'space-between' }}>
-      <T v={strong ? 'h3' : 'body'} style={[!strong && { color: colors.muted }, color ? { color } : null]}>{label}</T>
-      <T v={strong ? 'h3' : 'body'} style={[!strong && { color: colors.muted }, color ? { color } : null]}>{value}</T>
-    </Row>
-  );
-}

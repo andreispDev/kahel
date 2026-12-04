@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Ellipse, Path } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { colors, fonts, radius, shadow } from '@/theme';
 import { haptic } from '@/ui';
 import { BREEDS, DogEyes, DogFace, type Breed } from './DogAvatar';
@@ -85,6 +85,7 @@ export function AnimatedDog({ breed = 'shiba', size = 104, hop }: { breed?: Bree
         <Svg width="100%" height="100%" viewBox="0 0 100 100">
           <Path d="M27 96 Q24 70 36 60 Q50 52 64 60 Q76 70 73 96 Z" fill={b.coat} />
           <Ellipse cx={50} cy={78} rx={11} ry={13} fill={b.muzzle} />
+          <KahelTee />
           <Ellipse cx={40} cy={96} rx={8} ry={4.5} fill={b.coat} />
           <Ellipse cx={60} cy={96} rx={8} ry={4.5} fill={b.coat} />
           <Ellipse cx={40} cy={97} rx={5} ry={2.4} fill={b.muzzle} opacity={0.8} />
@@ -117,6 +118,32 @@ export function AnimatedDog({ breed = 'shiba', size = 104, hop }: { breed?: Bree
         </Animated.View>
       </Animated.View>
     </Animated.View>
+  );
+}
+
+/** An orange Kahel jersey with a white orange-fruit badge (drawn on the 100×100 dog grid). */
+function KahelTee() {
+  const J = '#FF6A1F';
+  const D = '#DD4F0D';
+  return (
+    <G>
+      {/* sleeves with white trim */}
+      <Path d="M34 61 L24 69 Q23 72 26 74 L31 76 Z" fill={J} stroke={D} strokeWidth={0.8} strokeLinejoin="round" />
+      <Path d="M66 61 L76 69 Q77 72 74 74 L69 76 Z" fill={J} stroke={D} strokeWidth={0.8} strokeLinejoin="round" />
+      <Path d="M24.4 70.6 L30.4 75.2" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" />
+      <Path d="M75.6 70.6 L69.6 75.2" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" />
+      {/* body */}
+      <Path d="M34 61 Q50 55 66 61 L70 72 L70.5 88 Q50 93 29.5 88 L30 72 Z" fill={J} stroke={D} strokeWidth={0.8} strokeLinejoin="round" />
+      {/* side panels + hem stripe */}
+      <Path d="M30 72 L31.5 72 L31.5 88.3 L29.5 88 Z" fill="#fff" opacity={0.9} />
+      <Path d="M70 72 L68.5 72 L68.5 88.3 L70.5 88 Z" fill="#fff" opacity={0.9} />
+      <Path d="M29.5 85 Q50 90 70.5 85" stroke="#fff" strokeWidth={1.6} fill="none" />
+      {/* white orange-fruit badge */}
+      <Circle cx={50} cy={76.5} r={6} fill="#fff" />
+      <Circle cx={48.2} cy={74.8} r={1.5} fill={J} opacity={0.25} />
+      <Path d="M50 70.6 Q50.6 69 51.6 68.4" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" fill="none" />
+      <Path d="M51.2 69.3 Q55.4 67 57.2 69.8 Q53.6 72 51.2 69.3 Z" fill="#fff" />
+    </G>
   );
 }
 

@@ -9,6 +9,7 @@ import {
 import { colors, fonts, gradients } from '@/theme';
 import { listTotals } from '@/calc';
 import type { BuyList, ListItem } from '@/types';
+import { showActions } from '@/actionChannel';
 
 type Draft = { id?: string; title: string; price: string; qty: string; description: string };
 const blank: Draft = { title: '', price: '', qty: '1', description: '' };
@@ -138,12 +139,23 @@ export default function ListDetail() {
                 valueColor={i.bought ? colors.muted : colors.text}
                 chevron={false}
                 onPress={() => setDraft({ id: i.id, title: i.title, price: String(i.price || ''), qty: String(i.qty), description: i.description })}
-                onLongPress={() => removeItem(i)}
+                onLongPress={() =>
+                  showActions({
+                    title: i.title,
+                    subtitle: `${i.qty} × ${money(i.price)}`,
+                    actions: [
+                      { label: 'Edit', icon: 'create-outline', onPress: () => setDraft({ id: i.id, title: i.title, price: String(i.price || ''), qty: String(i.qty), description: i.description }) },
+                      { label: i.bought ? 'Mark as not bought' : 'Mark as bought', icon: i.bought ? 'arrow-undo-outline' : 'checkmark-circle-outline', onPress: () => patchItem(i.id, { bought: !i.bought }) },
+                      { label: 'Duplicate', icon: 'copy-outline', onPress: () => patchList((l) => ({ ...l, items: [...l.items, { ...i, id: uid(), bought: false }] })) },
+                      { label: 'Remove', icon: 'trash-outline', danger: true, onPress: () => removeItem(i) },
+                    ],
+                  })
+                }
               />
             ))}
           </ListGroup>
         )}
-        {list.items.length > 0 && <T v="small" style={{ textAlign: 'center', marginTop: 12 }}>Tap to edit · Long-press to remove</T>}
+        {list.items.length > 0 && <T v="small" style={{ textAlign: 'center', marginTop: 12 }}>Tap to edit · Long-press for options</T>}
       </Screen>
       <Fab onPress={() => setDraft({ ...blank })} />
 

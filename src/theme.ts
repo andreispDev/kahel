@@ -30,14 +30,14 @@ export const colors = {
 
 /** Gradient stops. Top-left → bottom-right. */
 export const gradients = {
-  primary: ['#FF9C5A', '#FF6A1F', '#EC4E0C'] as const,
-  sunset: ['#FFAE63', '#FF6A1F', '#E2440B'] as const,
+  primary: ['#FF8644', '#FF6A1F', '#EE5612'] as const,
+  sunset: ['#FF9550', '#FF6A1F', '#E84C0E'] as const,
   /** Default for summary cards: espresso with an orange glow. */
-  hero: ['#3B2F28', '#241C17', '#171210'] as const,
-  danger: ['#FF8A7A', '#E5483D', '#CC2F26'] as const,
-  success: ['#5AD394', '#22A867', '#178C53'] as const,
+  hero: ['#2C231E', '#201915', '#1A1512'] as const,
+  danger: ['#F25F52', '#E5483D', '#D13A30'] as const,
+  success: ['#33B874', '#22A867', '#1A9459'] as const,
   dark: ['#342922', '#1E1814'] as const,
-  sheen: ['rgba(255,255,255,0.45)', 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0)'] as const,
+  sheen: ['rgba(255,255,255,0.22)', 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0)'] as const,
 };
 
 /** Icon tile palettes: [light, dark] gradient. Feels like iOS Settings icons. */

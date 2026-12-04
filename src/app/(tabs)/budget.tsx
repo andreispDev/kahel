@@ -12,6 +12,7 @@ import { YearOverview } from '@/components/YearOverview';
 import { colors, fonts, gradients } from '@/theme';
 import { monthLabel, monthTotals, shortDate } from '@/calc';
 import type { Category, Txn } from '@/types';
+import { showActions } from '@/actionChannel';
 
 
 type TxnDraft = { id?: string; kind: 'expense' | 'income'; amount: string; categoryId: string | null; note: string; date: number };
@@ -144,6 +145,21 @@ export default function Budget() {
                 value={money(c.planned - used)}
                 valueColor={over ? colors.danger : colors.success}
                 onPress={() => setCat({ id: c.id, name: c.name, emoji: c.emoji, planned: String(c.planned || '') })}
+                onLongPress={() =>
+                  showActions({
+                    title: c.name,
+                    subtitle: `Category · ${money(c.planned)} a month`,
+                    actions: [
+                      { label: 'Edit', icon: 'create-outline', onPress: () => setCat({ id: c.id, name: c.name, emoji: c.emoji, planned: String(c.planned || '') }) },
+                      { label: 'Log an expense here', icon: 'add-circle-outline', onPress: () => setTxn({ kind: 'expense', amount: '', categoryId: c.id, note: '', date: dateForMonth() }) },
+                      {
+                        label: 'Delete', icon: 'trash-outline', danger: true,
+                        onPress: () => confirm('Delete category?', 'Past expenses stay, but lose their category.', () =>
+                          setBudget((b) => ({ ...b, categories: b.categories.filter((x) => x.id !== c.id), txns: b.txns.map((x) => (x.categoryId === c.id ? { ...x, categoryId: null } : x)) }))),
+                      },
+                    ],
+                  })
+                }
               >
                 <View style={{ marginTop: 8 }}>
                   <Progress value={c.planned ? used / c.planned : used ? 1 : 0} color={over ? colors.danger : undefined} height={5} />
@@ -172,6 +188,17 @@ export default function Budget() {
                   valueColor={isInc ? colors.success : colors.text}
                   chevron={false}
                   onPress={() => setTxn({ ...t, amount: String(t.amount) })}
+                  onLongPress={() =>
+                    showActions({
+                      title: t.note || (isInc ? 'Income' : c?.name ?? 'Expense'),
+                      subtitle: `${isInc ? 'Income' : 'Expense'} · ${money(t.amount)} · ${shortDate(t.date)}`,
+                      actions: [
+                        { label: 'Edit', icon: 'create-outline', onPress: () => setTxn({ ...t, amount: String(t.amount) }) },
+                        { label: 'Log again today', icon: 'copy-outline', onPress: () => setBudget((b) => ({ ...b, txns: [{ ...t, id: uid(), date: Date.now() }, ...b.txns] })) },
+                        { label: 'Delete', icon: 'trash-outline', danger: true, onPress: () => confirm('Delete entry?', 'This can’t be undone.', () => setBudget((b) => ({ ...b, txns: b.txns.filter((x) => x.id !== t.id) }))) },
+                      ],
+                    })
+                  }
                 />
               );
             })}

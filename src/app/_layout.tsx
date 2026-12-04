@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -16,6 +16,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '@/store';
 import { colors } from '@/theme';
 import { ConfirmHost } from '@/components/ConfirmHost';
+import { ActionHost } from '@/components/ActionHost';
+import { AnimatedSplash } from '@/components/AnimatedSplash';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -31,6 +33,8 @@ function Root() {
     PlusJakartaSans_800ExtraBold,
   });
   const done = ready && (fontsLoaded || !!fontError);
+  const [intro, setIntro] = useState(true);
+  const endIntro = useCallback(() => setIntro(false), []);
 
   useEffect(() => {
     if (done) SplashScreen.hide();
@@ -39,7 +43,7 @@ function Root() {
   if (!done) return null;
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={intro ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -53,7 +57,9 @@ function Root() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
       </Stack>
+      <ActionHost />
       <ConfirmHost />
+      {intro && <AnimatedSplash onDone={endIntro} />}
     </>
   );
 }

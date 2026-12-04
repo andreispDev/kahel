@@ -9,9 +9,10 @@ import { greeting, listTotals, monthTotals } from '@/calc';
 import { yearSummary } from '@/yearplan';
 import { NotePreview } from '@/components/NotePreview';
 import { WelcomeBanner } from '@/components/WelcomeBanner';
+import { listActions, noteActions } from '@/itemActions';
 
 export default function Home() {
-  const { state } = useStore();
+  const { state, update } = useStore();
   const money = useMoney();
   const now = new Date();
   const { spent, extraIncome, list } = monthTotals(state.budget.txns, now.getFullYear(), now.getMonth());
@@ -89,6 +90,7 @@ export default function Home() {
             return (
               <ListRow
                 key={l.id}
+                onLongPress={() => listActions(l, update)}
                 title={l.title}
                 subtitle={`${t.done} of ${l.items.length} bought · ${money(t.total)} of ${money(l.budget)}`}
                 tile={<IconTile value={l.emoji} size={38} />}
@@ -135,7 +137,7 @@ export default function Home() {
       <SectionLabel title="Notes" action={{ label: 'See all', onPress: () => router.push('/notes') }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
         {notes.map((n) => (
-          <Card key={n.id} style={{ width: '48.3%', backgroundColor: n.color, minHeight: 112 }} onPress={() => router.push(`/note/${n.id}`)}>
+          <Card key={n.id} style={{ width: '48.3%', backgroundColor: n.color, minHeight: 112 }} onPress={() => router.push(`/note/${n.id}`)} onLongPress={() => noteActions(n, update)}>
             <Row style={{ gap: 5, alignItems: 'flex-start' }}>
               <T v="h3" numberOfLines={2} style={{ flex: 1 }}>{n.title || 'Untitled'}</T>
               {n.pinned ? <Ionicons name="pin" size={13} color={colors.primary} style={{ marginTop: 3 }} /> : null}

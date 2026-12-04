@@ -38,7 +38,7 @@ import {
 } from "./theme";
 import { ICONS, resolveIcon } from "./icons";
 import { confirmChannel } from "./confirmChannel";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -310,27 +310,35 @@ export function Sheen({
   );
 }
 
-/** Soft radial light in the corners of a Hero (orange on espresso, white on coloured cards). */
+/**
+ * One soft light in the top-right corner of a Hero (orange on espresso, white on coloured cards).
+ * Drawn at the card's measured size with a per-instance gradient id, so it renders the same on
+ * Android, iOS and web (no % coordinates, no id clashes between cards on different tabs).
+ */
 function HeroGlow({ dark }: { dark: boolean }) {
-  const a = dark ? "#FF6A1F" : "#FFFFFF";
-  const b = dark ? "#FFB066" : "#FFFFFF";
-  const id = dark ? "kh-glow-dark" : "kh-glow-light";
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const c = dark ? "#FF7A2E" : "#FFFFFF";
+  const r = box ? Math.max(box.w, box.h) * 0.85 : 0;
   return (
-    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
-      <Defs>
-        <RadialGradient id={`${id}-a`} cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={a} stopOpacity={dark ? 0.5 : 0.3} />
-          <Stop offset="0.55" stopColor={a} stopOpacity={dark ? 0.16 : 0.1} />
-          <Stop offset="1" stopColor={a} stopOpacity={0} />
-        </RadialGradient>
-        <RadialGradient id={`${id}-b`} cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={b} stopOpacity={dark ? 0.12 : 0.16} />
-          <Stop offset="1" stopColor={b} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx="100%" cy="0%" r="170" fill={`url(#${id}-a)`} />
-      <Circle cx="0%" cy="100%" r="140" fill={`url(#${id}-b)`} />
-    </Svg>
+    <View
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+      onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+    >
+      {box && (
+        <Svg width={box.w} height={box.h}>
+          <Defs>
+            <RadialGradient id={`g${uid}`} cx={box.w} cy={0} r={r} fx={box.w} fy={0} gradientUnits="userSpaceOnUse">
+              <Stop offset="0" stopColor={c} stopOpacity={dark ? 0.42 : 0.3} />
+              <Stop offset="0.45" stopColor={c} stopOpacity={dark ? 0.14 : 0.1} />
+              <Stop offset="1" stopColor={c} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect x={0} y={0} width={box.w} height={box.h} fill={`url(#g${uid})`} />
+        </Svg>
+      )}
+    </View>
   );
 }
 
@@ -351,7 +359,7 @@ export function Hero({
     <LinearGradient
       colors={stops}
       start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      end={dark ? { x: 0.3, y: 1 } : { x: 1, y: 1 }}
       style={[styles.hero, style]}
     >
       <HeroGlow dark={dark} />

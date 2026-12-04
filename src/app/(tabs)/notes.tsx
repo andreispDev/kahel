@@ -7,9 +7,10 @@ import { Card, Chip, Empty, Fab, Header, Row, Screen, SearchField, T } from '@/u
 import { colors, fonts } from '@/theme';
 import { shortDate } from '@/calc';
 import { NotePreview } from '@/components/NotePreview';
+import { noteActions } from '@/itemActions';
 
 export default function Notes() {
-  const { state } = useStore();
+  const { state, update } = useStore();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<'all' | 'pinned' | 'photos'>('all');
 
@@ -40,7 +41,7 @@ export default function Notes() {
             {cols.map((col, ci) => (
               <View key={ci} style={{ flex: 1, gap: 12 }}>
                 {col.map((n) => (
-                  <Card key={n.id} style={{ backgroundColor: n.color, padding: 12 }} onPress={() => router.push(`/note/${n.id}`)}>
+                  <Card key={n.id} style={{ backgroundColor: n.color, padding: 12 }} onPress={() => router.push(`/note/${n.id}`)} onLongPress={() => noteActions(n, update)}>
                     {n.photos[0] ? (
                       <Image source={{ uri: n.photos[0] }} style={{ width: '100%', height: 120, borderRadius: 14, marginBottom: 10 }} />
                     ) : null}

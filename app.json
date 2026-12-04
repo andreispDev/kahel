@@ -40,7 +40,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
-          "backgroundColor": "#FFF3E6"
+          "backgroundColor": "#FF6A1F"
         }
       ],
       [
@@ -49,7 +49,8 @@
           "photosPermission": "Kahel lets you attach photos from your library to notes.",
           "cameraPermission": "Kahel uses your camera so you can snap photos for your notes."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": false

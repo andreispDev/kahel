@@ -6,6 +6,7 @@ import { Button, Card, Empty, Fab, Field, Header, IconPicker, IconTile, Progress
 import { colors, fonts } from '@/theme';
 import { listTotals } from '@/calc';
 import { LIST_ICONS } from '@/icons';
+import { listActions } from '@/itemActions';
 
 export default function Lists() {
   const { state, update } = useStore();
@@ -46,7 +47,7 @@ export default function Lists() {
             const t = listTotals(l);
             const over = t.left < 0;
             return (
-              <Card key={l.id} style={{ marginBottom: 12 }} onPress={() => router.push(`/list/${l.id}`)}>
+              <Card key={l.id} style={{ marginBottom: 12 }} onPress={() => router.push(`/list/${l.id}`)} onLongPress={() => listActions(l, update)}>
                 <Row style={{ gap: 12 }}>
                   <IconTile value={l.emoji} size={46} />
                   <View style={{ flex: 1 }}>

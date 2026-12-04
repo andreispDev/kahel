@@ -7,6 +7,7 @@ import { GOAL_ICONS } from '@/icons';
 import { colors, fonts } from '@/theme';
 import type { AppState } from '@/types';
 import { Stepper } from './simple';
+import { showActions } from '@/actionChannel';
 
 /* ---------------- To-do ---------------- */
 export function Todos() {
@@ -44,7 +45,20 @@ export function Todos() {
         <Empty icon="checkmark-done" tint="green" title="Nothing to do" hint="Enjoy the free time, or add a task above." />
       ) : (
         todos.map((t) => (
-          <Card key={t.id} style={{ marginBottom: 8, padding: 14, opacity: t.done ? 0.6 : 1 }}>
+          <Card
+            key={t.id}
+            style={{ marginBottom: 8, padding: 14, opacity: t.done ? 0.6 : 1 }}
+            onLongPress={() =>
+              showActions({
+                title: t.text,
+                subtitle: t.done ? 'To-do · done' : 'To-do',
+                actions: [
+                  { label: t.done ? 'Mark as not done' : 'Mark as done', icon: t.done ? 'arrow-undo-outline' : 'checkmark-circle-outline', onPress: () => update((s) => ({ ...s, todos: s.todos.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)) })) },
+                  { label: 'Delete', icon: 'trash-outline', danger: true, onPress: () => confirm('Delete to-do?', t.text, () => update((s) => ({ ...s, todos: s.todos.filter((x) => x.id !== t.id) }))) },
+                ],
+              })
+            }
+          >
             <Row>
               <Checkbox checked={t.done} onPress={() => update((s) => ({ ...s, todos: s.todos.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)) }))} />
               <T style={[{ flex: 1, fontSize: 16 }, t.done && { textDecorationLine: 'line-through', color: colors.muted }]}>{t.text}</T>
@@ -74,7 +88,22 @@ export function Goals() {
       {state.goals.map((g) => {
         const pct = g.target ? g.saved / g.target : 0;
         return (
-          <Card key={g.id} style={{ marginBottom: 12 }} onPress={() => setForm({ id: g.id, name: g.name, emoji: g.emoji, target: String(g.target) })}>
+          <Card
+            key={g.id}
+            style={{ marginBottom: 12 }}
+            onPress={() => setForm({ id: g.id, name: g.name, emoji: g.emoji, target: String(g.target) })}
+            onLongPress={() =>
+              showActions({
+                title: g.name,
+                subtitle: `Goal · ${money(g.saved)} of ${money(g.target)}`,
+                actions: [
+                  { label: 'Add savings', icon: 'add-circle-outline', onPress: () => setDeposit({ id: g.id, amount: '' }) },
+                  { label: 'Edit goal', icon: 'create-outline', onPress: () => setForm({ id: g.id, name: g.name, emoji: g.emoji, target: String(g.target) }) },
+                  { label: 'Delete', icon: 'trash-outline', danger: true, onPress: () => confirm('Delete goal?', 'This can’t be undone.', () => setGoals((gs) => gs.filter((x) => x.id !== g.id))) },
+                ],
+              })
+            }
+          >
             <Row>
               <IconTile value={g.emoji} size={44} />
               <View style={{ flex: 1 }}>
@@ -143,7 +172,20 @@ export function Counters() {
   return (
     <View>
       {state.counters.map((c) => (
-        <Card key={c.id} style={{ marginBottom: 12, alignItems: 'center', gap: 10 }}>
+        <Card
+          key={c.id}
+          style={{ marginBottom: 12, alignItems: 'center', gap: 10 }}
+          onLongPress={() =>
+            showActions({
+              title: c.name,
+              subtitle: `Counter · ${c.count}`,
+              actions: [
+                { label: 'Reset to 0', icon: 'refresh', onPress: () => set(c.id, 0) },
+                { label: 'Delete', icon: 'trash-outline', danger: true, onPress: () => confirm('Delete counter?', c.name, () => update((s) => ({ ...s, counters: s.counters.filter((x) => x.id !== c.id) }))) },
+              ],
+            })
+          }
+        >
           <Row style={{ alignSelf: 'stretch' }}>
             <T v="h3" style={{ flex: 1 }}>{c.name}</T>
             <IconBtn name="refresh" size={17} onPress={() => set(c.id, 0)} />
@@ -189,7 +231,15 @@ export function Countdowns() {
       {items.map((c) => {
         const n = daysUntil(c.date);
         return (
-          <Card key={c.id} style={{ marginBottom: 10 }} onLongPress={() => confirm('Delete countdown?', c.name, () => update((s) => ({ ...s, countdowns: s.countdowns.filter((x) => x.id !== c.id) })))}>
+          <Card key={c.id} style={{ marginBottom: 10 }} onLongPress={() =>
+              showActions({
+                title: c.name,
+                subtitle: `Countdown · ${c.date}`,
+                actions: [
+                  { label: 'Delete', icon: 'trash-outline', danger: true, onPress: () => confirm('Delete countdown?', c.name, () => update((s) => ({ ...s, countdowns: s.countdowns.filter((x) => x.id !== c.id) }))) },
+                ],
+              })
+            }>
             <Row>
               <View style={{ width: 70, height: 70, borderRadius: 22, backgroundColor: n < 0 ? '#EEE' : colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: fonts.titleBold, fontSize: 22, color: n < 0 ? colors.muted : colors.primaryDark }}>{Math.abs(n)}</Text>

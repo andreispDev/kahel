@@ -73,7 +73,13 @@ type Ctx = {
   ready: boolean;
   update: (fn: (s: AppState) => AppState) => void;
   reset: () => void;
+  /** Replace everything with data from a backup (merged with defaults, like on app start). */
+  restore: (data: Partial<AppState>) => void;
 };
+
+/** Merge saved/backed-up data over the defaults so fields added in later versions still exist. */
+const hydrate = (d: AppState, parsed: Partial<AppState>): AppState =>
+  migrateIcons({ ...d, ...parsed, budget: { ...d.budget, ...parsed.budget }, profile: { ...d.profile, ...parsed.profile } });
 
 const StoreContext = createContext<Ctx | null>(null);
 
@@ -88,7 +94,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<AppState>;
           // Merge with defaults so new fields added in later versions still exist.
-          setState((d) => migrateIcons({ ...d, ...parsed, budget: { ...d.budget, ...parsed.budget } }));
+          setState((d) => hydrate(d, parsed));
         }
       })
       .catch(() => {})
@@ -105,8 +111,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const update = useCallback((fn: (s: AppState) => AppState) => setState(fn), []);
   const reset = useCallback(() => setState(sample()), []);
+  const restore = useCallback((data: Partial<AppState>) => setState(hydrate(sample(), data)), []);
 
-  return <StoreContext.Provider value={{ state, ready, update, reset }}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={{ state, ready, update, reset, restore }}>{children}</StoreContext.Provider>;
 }
 
 export function useStore() {

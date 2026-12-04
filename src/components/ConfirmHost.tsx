@@ -5,11 +5,11 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, glow, gradients, shadow } from '@/theme';
-import { haptic, IconTile, Sheen, type IconName } from '@/ui';
+import { haptic, IconTile, type IconName } from '@/ui';
 import { confirmChannel, type ConfirmRequest } from '@/confirmChannel';
 
 const iconFor = (label: string): IconName =>
-  /reset/i.test(label) ? 'refresh' : /remove/i.test(label) ? 'remove-circle' : 'trash';
+  /restore/i.test(label) ? 'cloud-download' : /reset/i.test(label) ? 'refresh' : /remove/i.test(label) ? 'remove-circle' : 'trash';
 
 const native = Platform.OS !== 'web';
 
@@ -82,7 +82,6 @@ export function ConfirmHost() {
 
           <Pressable onPress={yes} style={({ pressed }) => [styles.yes, glow(colors.danger), pressed && styles.pressed]}>
             <LinearGradient colors={gradients.danger} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <Sheen radius={18} />
             <Ionicons name={iconFor(req.yesLabel)} size={18} color="#fff" />
             <Text style={styles.yesText}>{req.yesLabel}</Text>
           </Pressable>
